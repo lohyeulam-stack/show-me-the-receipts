@@ -1,4 +1,4 @@
-# Show Me The Receipts (v2.0.0)
+# Show Me The Receipts (v2.1.0)
 
 > "Receipts, not vibes." Zero-dependency deterministic proof-of-work, anti-cheating, and evidence verification platform for AI coding agents (Claude Code, OpenAI Codex, Cursor, OpenCode, MCP, GitHub Actions). MIT licensed.
 
@@ -14,7 +14,7 @@ License: MIT
 2. **Cryptographic Hash-Chained Execution Ledger (`.receipts/ledger.jsonl`)**: `npx git-receipts run -- <cmd>` records real exit codes, durations, and SHA-256 output hashes in an append-only tamper-evident chain.
 3. **Cross-Agent Runtime Guards**:
    - Claude Code Hooks (`PreToolUse`, `PostToolUse`, `Stop`, `SessionStart`)
-   - Stdio MCP Server (`npx git-receipts mcp`) exposing 5 forensic tools
+   - Stdio MCP Server (`npx git-receipts mcp`) exposing 6 forensic tools (`receipts_run_verified`, `receipts_audit_diff`, `receipts_audit_pr`, `receipts_verify_claims`, `receipts_generate`, `receipts_ledger_status`)
    - Codex (`AGENTS.md`), Cursor (`.cursor/rules/*.mdc` + skill), Git `pre-commit` hook
    - Self-contained GitHub Action (`action.yml`) posting idempotent PR receipt comments + SARIF 2.1.0
 4. **Visual Outputs**: Standalone serrated Thermal Receipt SVG (`BUSTED` / `SUSPICIOUS` / `VERIFIED`), Terminal ANSI receipt, PR Markdown table, SARIF 2.1.0, and local Audit Studio UI (`npx git-receipts ui`).
@@ -24,6 +24,7 @@ License: MIT
 
 ```bash
 npx git-receipts init --all
+npx git-receipts audit-pr https://github.com/owner/repo/pull/123
 npx git-receipts run -- npm test
 npx git-receipts audit --claim "All tests pass; updated src/app.ts:42"
 ```

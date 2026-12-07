@@ -1,6 +1,6 @@
 {
   "name": "show-me-the-receipts",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Receipts, not vibes. Deterministic anti-cheating gate, proof-of-work ledger, thermal SVG receipt generator, and evidence-first output discipline for Claude Code.",
   "author": {
     "name": "BarroLuo",

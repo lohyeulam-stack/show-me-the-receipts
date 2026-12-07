@@ -2,6 +2,12 @@
 
 All notable changes to **Show Me The Receipts (`git-receipts`)** are documented here.
 
+## [2.1.0] - 2026-12-07
+
+### Added
+- **Zero-Clone Public GitHub PR Auditor (`audit-pr`)**: Run `npx git-receipts audit-pr https://github.com/owner/repo/pull/123` (or `owner/repo#123`) directly from the CLI, MCP tool `receipts_audit_pr`, or the Browser Playground PR URL bar to inspect any public PR diff + description and generate a Thermal Receipt SVG/Markdown/SARIF without cloning.
+- **Playground Preview Screenshot**: Added live Playground preview screenshot to documentation and updated MCP tool count to 6.
+
 ## [2.0.0] - 2026-12-07
 
 ### Added

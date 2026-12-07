@@ -5,6 +5,7 @@ import { renderThermalReceiptSvg } from "../core/renderers/svg.js";
 import { renderTerminalReceipt } from "../core/renderers/terminal.js";
 import { loadConfig } from "./config.js";
 import { collectExistingFiles, getGitDiff, getRepoMetadata } from "./git.js";
+import { fetchAndAuditGitHubPr } from "./github-pr.js";
 import { readLedger, recordCommand, verifyLedgerFile } from "./ledger.js";
 
 interface JsonRpcRequest {
@@ -91,6 +92,26 @@ const MCP_TOOLS = [
       },
     },
   },
+  {
+    name: "receipts_audit_pr",
+    description:
+      "Fetch and audit any public GitHub Pull Request URL or owner/repo#123 shorthand without cloning.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        pr: {
+          type: "string",
+          description: "GitHub PR URL (https://github.com/owner/repo/pull/123) or owner/repo#123.",
+        },
+        format: {
+          type: "string",
+          enum: ["terminal", "markdown", "svg", "sarif", "json"],
+        },
+        cwd: { type: "string" },
+      },
+      required: ["pr"],
+    },
+  },
 ];
 
 function sendMessage(msg: Record<string, unknown>, framing: "jsonl" | "lsp"): void {
@@ -103,11 +124,11 @@ function sendMessage(msg: Record<string, unknown>, framing: "jsonl" | "lsp"): vo
   }
 }
 
-function handleToolCall(
+async function handleToolCall(
   defaultCwd: string,
   name: string,
   args: Record<string, unknown>,
-): { content: Array<{ type: "text"; text: string }>; isError?: boolean } {
+): Promise<{ content: Array<{ type: "text"; text: string }>; isError?: boolean }> {
   const cwd = typeof args.cwd === "string" && args.cwd ? args.cwd : defaultCwd;
 
   switch (name) {
@@ -264,6 +285,25 @@ function handleToolCall(
       };
     }
 
+    case "receipts_audit_pr": {
+      const pr = typeof args.pr === "string" ? args.pr.trim() : "";
+      if (!pr) {
+        return {
+          isError: true,
+          content: [{ type: "text", text: "Missing required argument: pr" }],
+        };
+      }
+      const format = typeof args.format === "string" ? args.format : "terminal";
+      const { report } = await fetchAndAuditGitHubPr(pr, { cwd });
+      let text: string;
+      if (format === "svg") text = renderThermalReceiptSvg(report);
+      else if (format === "markdown") text = renderMarkdownReceipt(report);
+      else if (format === "sarif") text = renderSarif(report);
+      else if (format === "json") text = JSON.stringify(report, null, 2);
+      else text = `${renderTerminalReceipt(report, { color: false })}\n\n${JSON.stringify(report, null, 2)}`;
+      return { content: [{ type: "text", text }] };
+    }
+
     default:
       return {
         isError: true,
@@ -276,7 +316,7 @@ export function startMcpServer(defaultCwd: string): void {
   let buffer = "";
   let detectedFraming: "jsonl" | "lsp" = "jsonl";
 
-  const dispatch = (req: JsonRpcRequest, framing: "jsonl" | "lsp") => {
+  const dispatch = async (req: JsonRpcRequest, framing: "jsonl" | "lsp") => {
     const hasId = req.id !== undefined && req.id !== null;
     if (req.method === "notifications/initialized" || req.method === "initialized") {
       return;
@@ -296,7 +336,7 @@ export function startMcpServer(defaultCwd: string): void {
               result: {
                 protocolVersion,
                 capabilities: { tools: {} },
-                serverInfo: { name: "show-me-the-receipts", version: "2.0.0" },
+                serverInfo: { name: "show-me-the-receipts", version: "2.1.0" },
               },
             },
             framing,
@@ -323,7 +363,7 @@ export function startMcpServer(defaultCwd: string): void {
           typeof req.params?.arguments === "object" && req.params.arguments !== null
             ? (req.params.arguments as Record<string, unknown>)
             : {};
-        const result = handleToolCall(defaultCwd, toolName, toolArgs);
+        const result = await handleToolCall(defaultCwd, toolName, toolArgs);
         if (hasId) {
           sendMessage({ jsonrpc: "2.0", id: req.id, result }, framing);
         }

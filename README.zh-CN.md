@@ -1,12 +1,12 @@
 <p align="center"><img src="./logo.svg" alt="Show Me The Receipts —— 拿证据来：AI 编程防撒谎与确定性交付验证门禁" width="128" /></p>
 
-<h1 align="center">Show Me The Receipts（拿证据来 v2.0）</h1>
+<h1 align="center">Show Me The Receipts（拿证据来 v2.1）</h1>
 
 <p align="center"><strong>Receipts, not vibes. 零运行时依赖、毫秒级确定性的 AI 编程防撒谎与 Proof-of-Work 交付凭证引擎。</strong></p>
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License"></a>
-  <a href="https://github.com/lohyeulam-stack/show-me-the-receipts/releases"><img src="https://img.shields.io/badge/release-v2.0.0-166534" alt="Release v2.0.0"></a>
+  <a href="https://github.com/lohyeulam-stack/show-me-the-receipts/releases"><img src="https://img.shields.io/badge/release-v2.1.0-166534" alt="Release v2.1.0"></a>
   <a href="package.json"><img src="https://img.shields.io/badge/dependencies-0-brightgreen" alt="零运行时依赖"></a>
   <a href="https://lohyeulam-stack.github.io/show-me-the-receipts/"><img src="https://img.shields.io/badge/在线体验-Browser%20Playground-245740" alt="交互式 Playground"></a>
 </p>
@@ -31,7 +31,11 @@ AI 写代码最让人崩溃的瞬间：明明测试没跑过，却嘴硬回复 *
 
 **Show Me The Receipts (`git-receipts`)** 用纯本地确定性内核当场抓包——**不需要任何 LLM API Key、严格零外部运行时依赖（`"dependencies": {}`）、单次审计耗时不到 1ms**，并直接打印带防伪 SHA-256 指纹的热敏小票（Thermal Receipt）。
 
-👉 **[打开免安装在线演练场（Browser Playground）](https://lohyeulam-stack.github.io/show-me-the-receipts/)**（支持实时修改 Diff/声明生成热敏小票 SVG/PNG，并在浏览器本地直接跑完 50 个基准测试案例）。
+👉 **[打开免安装在线演练场（Browser Playground）](https://lohyeulam-stack.github.io/show-me-the-receipts/)**（支持直接输入任意公开 GitHub PR 链接免克隆体检、实时生成热敏小票 SVG/PNG，并在浏览器本地跑完 50 个基准测试案例）。
+
+<p align="center">
+  <a href="https://lohyeulam-stack.github.io/show-me-the-receipts/"><img src="./assets/playground-preview.png" alt="Show Me The Receipts 在线浏览器演练场与热敏审计小票界面" width="92%" /></a>
+</p>
 
 ---
 
@@ -55,6 +59,9 @@ AI 写代码最让人崩溃的瞬间：明明测试没跑过，却嘴硬回复 *
 ## ⚡ 30 秒上手
 
 ```bash
+# 0. 免克隆直接审计任意公开 GitHub Pull Request（立刻出红绿小票）
+npx git-receipts audit-pr https://github.com/owner/repo/pull/123
+
 # 1. 一键接入 Claude Code、Codex、Cursor、Git pre-commit、GitHub Action 和 MCP
 npx git-receipts init --all
 
@@ -105,7 +112,7 @@ npx git-receipts ui
 ## 🌐 全生态兼容性（一个包覆盖 6 大环境）
 
 - **Claude Code**：原生 `PreToolUse`（阻断 `--no-verify`）+ `PostToolUse`（写账本）+ `Stop` 门禁（未跑通过测试直接 exit 2 拦住并防死循环）+ 保留 v0.1 `/show-me-the-receipts` 输出纪律。
-- **MCP Server（Claude Desktop / Cursor / Codex / Windsurf）**：`npx git-receipts mcp` 暴露 5 个工具（`receipts_run_verified`、`receipts_audit_diff`、`receipts_verify_claims`、`receipts_generate`、`receipts_ledger_status`）。
+- **MCP Server（Claude Desktop / Cursor / Codex / Windsurf）**：`npx git-receipts mcp` 暴露 6 个工具（`receipts_run_verified`、`receipts_audit_diff`、`receipts_audit_pr`、`receipts_verify_claims`、`receipts_generate`、`receipts_ledger_status`）。
 - **Codex / OpenCode / Antigravity**：自动维护 `AGENTS.md` 硬规范 + `SKILL.md`。
 - **Cursor**：`.cursor/rules/show-me-the-receipts.mdc` 全局规则 + 同步 Skill。
 - **Git 本地 Hook**：`.git/hooks/pre-commit`（支持 `RECEIPTS_ALLOW=1` 显式覆盖并写入账本留痕）。

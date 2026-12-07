@@ -5,6 +5,7 @@ export * from "./lexer.js";
 export * from "./claim-parser.js";
 export * from "./detectors.js";
 export * from "./audit.js";
+export * from "./pr-url.js";
 export * from "./presets.js";
 export * from "./benchmark-corpus.js";
 export * from "./benchmark.js";

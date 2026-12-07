@@ -476,6 +476,43 @@
       white-space: pre;
     }
 
+    .pr-bar {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      border-radius: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+
+    .pr-bar label {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--forest);
+      letter-spacing: 0.5px;
+    }
+
+    .pr-bar input {
+      flex: 1 1 320px;
+      font-family: var(--mono);
+      font-size: 12px;
+      padding: 8px 11px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--ink);
+    }
+
+    .pr-bar input:focus {
+      outline: none;
+      border-color: var(--forest);
+    }
+
     .status-toast {
       font-size: 12px;
       color: var(--forest);
@@ -489,7 +526,7 @@
     <div class="brand">
       <div class="brand-mark">SMR</div>
       <div>
-        <h1>Show Me The Receipts <span style="font-size:12px;color:var(--forest);font-family:var(--mono);">v2.0</span></h1>
+        <h1>Show Me The Receipts <span style="font-size:12px;color:var(--forest);font-family:var(--mono);">v2.1</span></h1>
         <p>Receipts, not vibes. Zero-dependency deterministic proof-of-work gate for AI coding agents.</p>
       </div>
     </div>
@@ -509,6 +546,13 @@
   <main class="main-wrap">
     <!-- TAB 1: LIVE FORENSIC AUDITOR -->
     <section class="panel active" id="panel-auditor">
+      <div class="pr-bar">
+        <label for="pr-url-input">Audit Public GitHub PR</label>
+        <input id="pr-url-input" type="text" placeholder="https://github.com/owner/repo/pull/123 or owner/repo#123" />
+        <button class="btn-primary" id="audit-pr-btn">Audit Live PR</button>
+        <span class="status-toast" id="pr-fetch-status"></span>
+      </div>
+
       <div class="preset-strip" id="preset-strip"></div>
 
       <div class="split-grid">
@@ -657,7 +701,9 @@
     import {
       audit,
       buildLedger,
+      parseGitHubPrRef,
       PLAYGROUND_PRESETS,
+      reconstructDiffFromPrFiles,
       renderMarkdownReceipt,
       renderSarif,
       renderTerminalReceipt,
@@ -669,6 +715,7 @@
 
     let currentPresetId = PLAYGROUND_PRESETS[0].id;
     let currentExistingFiles = PLAYGROUND_PRESETS[0].input.existingFiles || {};
+    let currentAuditMeta = null;
     let currentReport = null;
     let currentSvg = "";
     let previewMode = "svg";
@@ -733,13 +780,84 @@
 
     function loadPreset(preset) {
       currentPresetId = preset.id;
+      currentAuditMeta = null;
       currentExistingFiles = preset.input.existingFiles || {};
+      $("pr-fetch-status").textContent = "";
       $("claim-input").value = preset.input.claimText || "";
       $("diff-input").value = preset.input.diffText || "";
       $("ledger-input").value = serializeSimpleLedger(preset.input.ledger);
       renderPresetCards();
       recomputeAudit();
     }
+
+    async function auditLivePr() {
+      const raw = $("pr-url-input").value.trim();
+      const parsed = parseGitHubPrRef(raw);
+      const statusEl = $("pr-fetch-status");
+      if (!parsed) {
+        statusEl.style.color = "var(--crimson)";
+        statusEl.textContent = "Invalid PR URL or owner/repo#num";
+        return;
+      }
+
+      statusEl.style.color = "var(--muted)";
+      statusEl.textContent = `Fetching ${parsed.owner}/${parsed.repo}#${parsed.number}...`;
+      $("audit-pr-btn").disabled = true;
+
+      try {
+        const prApi = `https://api.github.com/repos/${parsed.owner}/${parsed.repo}/pulls/${parsed.number}`;
+        const [metaRes, filesRes] = await Promise.all([
+          fetch(prApi, { headers: { Accept: "application/vnd.github+json" } }),
+          fetch(`${prApi}/files?per_page=100`, { headers: { Accept: "application/vnd.github+json" } }),
+        ]);
+
+        if (!metaRes.ok) {
+          throw new Error(
+            metaRes.status === 404
+              ? "PR not found or private repo"
+              : metaRes.status === 403
+                ? "GitHub API rate limit reached — use CLI with GITHUB_TOKEN"
+                : `GitHub API error (${metaRes.status})`,
+          );
+        }
+        if (!filesRes.ok) {
+          throw new Error(`Failed to fetch PR files (${filesRes.status})`);
+        }
+
+        const prJson = await metaRes.json();
+        const filesJson = await filesRes.json();
+        const diffText = reconstructDiffFromPrFiles(Array.isArray(filesJson) ? filesJson : []);
+        const claimText = [prJson.title || "", prJson.body || ""].filter(Boolean).join("\n\n");
+
+        currentPresetId = "";
+        currentExistingFiles = {};
+        currentAuditMeta = {
+          repoName: `${parsed.owner}/${parsed.repo}`,
+          branch: prJson.head?.ref || "pr-head",
+          commitSha: (prJson.head?.sha || "HEAD").slice(0, 7),
+          scope: `PR #${parsed.number}`,
+        };
+
+        $("claim-input").value = claimText;
+        $("diff-input").value = diffText;
+        $("ledger-input").value = "[]";
+        renderPresetCards();
+        recomputeAudit();
+
+        statusEl.style.color = "var(--forest)";
+        statusEl.textContent = `Loaded PR #${parsed.number} (${Array.isArray(filesJson) ? filesJson.length : 0} file(s))`;
+      } catch (err) {
+        statusEl.style.color = "var(--crimson)";
+        statusEl.textContent = err instanceof Error ? err.message : String(err);
+      } finally {
+        $("audit-pr-btn").disabled = false;
+      }
+    }
+
+    $("audit-pr-btn").addEventListener("click", auditLivePr);
+    $("pr-url-input").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") auditLivePr();
+    });
 
     function parseLedgerText(raw) {
       if (!raw.trim()) return [];
@@ -756,12 +874,18 @@
 
     function recomputeAudit() {
       const preset = PLAYGROUND_PRESETS.find((p) => p.id === currentPresetId) || PLAYGROUND_PRESETS[0];
-      const ledger = parseLedgerText($("ledger-input").value);
-      const report = audit({
+      const meta = currentAuditMeta || {
         repoName: preset.input.repoName || "acme/demo-repo",
         branch: preset.input.branch || "feat/ai-patch",
         commitSha: preset.input.commitSha || "d3adbeef",
         scope: "playground",
+      };
+      const ledger = parseLedgerText($("ledger-input").value);
+      const report = audit({
+        repoName: meta.repoName,
+        branch: meta.branch,
+        commitSha: meta.commitSha,
+        scope: meta.scope,
         timestamp: new Date().toISOString(),
         claimText: $("claim-input").value,
         diffText: $("diff-input").value,

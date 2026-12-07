@@ -6,7 +6,7 @@
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License"></a>
-  <a href="https://github.com/lohyeulam-stack/show-me-the-receipts/releases"><img src="https://img.shields.io/badge/release-v2.0.0-166534" alt="Release v2.0.0"></a>
+  <a href="https://github.com/lohyeulam-stack/show-me-the-receipts/releases"><img src="https://img.shields.io/badge/release-v2.1.0-166534" alt="Release v2.1.0"></a>
   <a href="package.json"><img src="https://img.shields.io/badge/dependencies-0-brightgreen" alt="Zero Dependencies"></a>
   <a href="https://lohyeulam-stack.github.io/show-me-the-receipts/"><img src="https://img.shields.io/badge/playground-live%20in%20browser-245740" alt="Interactive Playground"></a>
   <a href="action.yml"><img src="https://img.shields.io/badge/GitHub%20Action-PR%20Gate-1f2924" alt="GitHub Action"></a>
@@ -32,7 +32,11 @@ AI coding agents love saying *"✅ All tests pass, ready for production!"* right
 
 **Show Me The Receipts (`git-receipts`)** stops that deterministically — with **zero LLM API keys, zero runtime dependencies (`"dependencies": {}`), and <1ms per audit**.
 
-👉 **[Try the Zero-Install Browser Playground](https://lohyeulam-stack.github.io/show-me-the-receipts/)** (includes interactive SVG receipt builder + 50-case in-browser benchmark runner).
+👉 **[Try the Zero-Install Browser Playground](https://lohyeulam-stack.github.io/show-me-the-receipts/)** (paste any public GitHub PR URL, test custom diffs, or run the 50-case benchmark right in your browser).
+
+<p align="center">
+  <a href="https://lohyeulam-stack.github.io/show-me-the-receipts/"><img src="./assets/playground-preview.png" alt="Show Me The Receipts Browser Playground with live PR URL auditor and thermal receipt SVG generator" width="92%" /></a>
+</p>
 
 ---
 
@@ -56,6 +60,9 @@ AI coding agents love saying *"✅ All tests pass, ready for production!"* right
 ## ⚡ 30-Second Quickstart
 
 ```bash
+# 0. Audit any public GitHub Pull Request without cloning
+npx git-receipts audit-pr https://github.com/owner/repo/pull/123
+
 # 1. Install hooks & rules across Claude Code, Codex, Cursor, Git, CI & MCP
 npx git-receipts init --all
 
@@ -125,7 +132,7 @@ Run the exact benchmark locally anytime (`npm run bench`) or in your browser on 
 | Runtime / Platform | Integration Mechanism | Setup Command |
 | :--- | :--- | :--- |
 | **Claude Code** | `PreToolUse` (bypass guard) + `PostToolUse` (ledger) + `Stop` gate + `SessionStart` always-on discipline + `/show-me-the-receipts` | `npx git-receipts init --claude` or `claude plugin marketplace add lohyeulam-stack/show-me-the-receipts` |
-| **MCP Server** (Claude Desktop, Cursor, Codex, Windsurf) | Zero-dep stdio JSON-RPC 2.0 server with 5 tools (`receipts_run_verified`, `receipts_audit_diff`, `receipts_verify_claims`, `receipts_generate`, `receipts_ledger_status`) | `npx git-receipts init --mcp` (or `npx git-receipts mcp`) |
+| **MCP Server** (Claude Desktop, Cursor, Codex, Windsurf) | Zero-dep stdio JSON-RPC 2.0 server with 6 tools (`receipts_run_verified`, `receipts_audit_diff`, `receipts_audit_pr`, `receipts_verify_claims`, `receipts_generate`, `receipts_ledger_status`) | `npx git-receipts init --mcp` (or `npx git-receipts mcp`) |
 | **OpenAI Codex / OpenCode / Antigravity** | `AGENTS.md` verification block + `skills/show-me-the-receipts/SKILL.md` | `npx git-receipts init --codex` |
 | **Cursor** | Always-apply `.cursor/rules/show-me-the-receipts.mdc` + synced `.cursor/skills/` | `npx git-receipts init --cursor` |
 | **Git Local Hook** | Staged diff gate in `.git/hooks/pre-commit` (supports explicit `RECEIPTS_ALLOW=1` override logged to ledger) | `npx git-receipts init --git` |

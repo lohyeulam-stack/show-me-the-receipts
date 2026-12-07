@@ -11,6 +11,7 @@ import { renderTerminalReceipt } from "./core/renderers/terminal.js";
 import type { ReceiptReport } from "./core/types.js";
 import { loadConfig } from "./node/config.js";
 import { collectExistingFiles, getGitDiff, getRepoMetadata } from "./node/git.js";
+import { fetchAndAuditGitHubPr } from "./node/github-pr.js";
 import {
   runGitPreCommitHook,
   runPostToolHook,
@@ -22,7 +23,7 @@ import { clearLedger, readLedger, recordCommand, verifyLedgerFile } from "./node
 import { startMcpServer } from "./node/mcp-server.js";
 import { startUiServer } from "./node/ui-server.js";
 
-const VERSION = "2.0.0";
+const VERSION = "2.1.0";
 
 function printHelp(): void {
   console.log(`Show Me The Receipts (git-receipts v${VERSION})
@@ -33,6 +34,7 @@ USAGE:
 
 COMMANDS:
   audit               Audit git diff, execution ledger, and optional completion claims
+  audit-pr <pr>       Audit any public GitHub PR URL or owner/repo#123 without cloning
   run -- <cmd...>     Execute a command and append a SHA-256 receipt to .receipts/ledger.jsonl
   verify <claim>      Verify a summary/claim string (or --file) against real repo state
   init                Install hooks & rules (--all, --claude, --codex, --cursor, --git, --github-action, --mcp)
@@ -161,6 +163,40 @@ async function cmdAudit(args: string[], defaultCwd: string): Promise<number> {
   return shouldFailExit(report, failOn) ? 1 : 0;
 }
 
+async function cmdAuditPr(args: string[], defaultCwd: string): Promise<number> {
+  const prArg = args.find((a) => !a.startsWith("-"));
+  if (!prArg) {
+    console.error("Usage: receipts audit-pr <https://github.com/owner/repo/pull/123 | owner/repo#123>");
+    return 2;
+  }
+
+  const cwd = path.resolve(getFlagValue(args, "--cwd") ?? defaultCwd);
+  const format = (getFlagValue(args, "--format") ?? "terminal").toLowerCase();
+  const outPath = getFlagValue(args, "--out");
+  const strict = hasFlag(args, "--strict");
+  const config = loadConfig(cwd);
+  const failOn = (getFlagValue(args, "--fail-on") ?? config.failOn ?? "critical").toLowerCase();
+
+  try {
+    const { prMeta, report } = await fetchAndAuditGitHubPr(prArg, { cwd, strict });
+    const rendered = formatReport(report, format);
+    if (outPath) {
+      const absOut = path.resolve(cwd, outPath);
+      fs.mkdirSync(path.dirname(absOut), { recursive: true });
+      fs.writeFileSync(absOut, rendered, "utf8");
+      console.log(
+        `PR receipt for ${prMeta.owner}/${prMeta.repo}#${prMeta.number} written to ${outPath} (${report.verdict}, ${report.trustScore}/100)`,
+      );
+    } else {
+      console.log(rendered);
+    }
+    return shouldFailExit(report, failOn) ? 1 : 0;
+  } catch (err) {
+    console.error(err instanceof Error ? err.message : String(err));
+    return 1;
+  }
+}
+
 function cmdRun(args: string[], defaultCwd: string): number {
   let cwd = defaultCwd;
   const cmdArgs: string[] = [];
@@ -276,6 +312,9 @@ export async function main(argv: string[] = process.argv.slice(2)): Promise<numb
   switch (cmd) {
     case "audit":
       return await cmdAudit(rest, defaultCwd);
+
+    case "audit-pr":
+      return await cmdAuditPr(rest, defaultCwd);
 
     case "verify": {
       const claimArg = rest.find((a) => !a.startsWith("--"));

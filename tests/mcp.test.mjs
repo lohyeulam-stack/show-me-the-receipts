@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const cliPath = path.resolve(__dirname, "../dist/cli.js");
 
-test("MCP stdio JSON-RPC server exposes 5 tools and runs receipts_run_verified + receipts_audit_diff", async () => {
+test("MCP stdio JSON-RPC server exposes 6 tools and runs receipts_run_verified + receipts_audit_diff", async () => {
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "smr-mcp-"));
   const child = spawn(process.execPath, [cliPath, "mcp", "--cwd", tmpDir], {
     stdio: ["pipe", "pipe", "pipe"],
@@ -57,7 +57,7 @@ test("MCP stdio JSON-RPC server exposes 5 tools and runs receipts_run_verified +
     assert.equal(initRes.result.serverInfo.name, "show-me-the-receipts");
 
     const listRes = await sendAndWait(2, "tools/list");
-    assert.equal(listRes.result.tools.length, 5);
+    assert.equal(listRes.result.tools.length, 6);
 
     const runRes = await sendAndWait(3, "tools/call", {
       name: "receipts_run_verified",
