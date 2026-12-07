@@ -513,6 +513,16 @@
       border-color: var(--forest);
     }
 
+    .pr-samples {
+      flex-basis: 100%;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
     .status-toast {
       font-size: 12px;
       color: var(--forest);
@@ -551,7 +561,13 @@
         <label for="pr-url-input">Audit Public GitHub PR</label>
         <input id="pr-url-input" type="text" placeholder="https://github.com/owner/repo/pull/123 or owner/repo#123" />
         <button class="btn-primary" id="audit-pr-btn">Audit Live PR</button>
+        <button class="btn-secondary" id="share-pr-btn" title="Copy direct link to audit this PR">Copy ?pr= Link</button>
         <span class="status-toast" id="pr-fetch-status"></span>
+        <div class="pr-samples">
+          <span>Quick try (loads diff + CI check-runs):</span>
+          <button class="mini-btn pr-sample-btn" data-pr="honojs/hono#5705">honojs/hono#5705 (AI Maintainer PR)</button>
+          <button class="mini-btn pr-sample-btn" data-pr="vitest-dev/vitest#12226">vitest-dev/vitest#12226</button>
+        </div>
       </div>
 
       <div class="preset-strip" id="preset-strip"></div>
@@ -702,6 +718,7 @@
     import {
       audit,
       buildLedger,
+      buildLedgerFromGitHubChecks,
       parseGitHubPrRef,
       PLAYGROUND_PRESETS,
       reconstructDiffFromPrFiles,
@@ -830,23 +847,57 @@
         const diffText = reconstructDiffFromPrFiles(Array.isArray(filesJson) ? filesJson : []);
         const claimText = [prJson.title || "", prJson.body || ""].filter(Boolean).join("\n\n");
 
+        let checkRuns = [];
+        let commitStatuses = [];
+        const headSha = prJson.head?.sha;
+        if (headSha) {
+          const repoApi = `https://api.github.com/repos/${parsed.owner}/${parsed.repo}`;
+          try {
+            const checkRes = await fetch(`${repoApi}/commits/${headSha}/check-runs?per_page=100`, {
+              headers: { Accept: "application/vnd.github+json" },
+            });
+            if (checkRes.ok) {
+              const checkJson = await checkRes.json();
+              if (Array.isArray(checkJson?.check_runs)) {
+                checkRuns = checkJson.check_runs;
+              }
+            }
+            if (checkRuns.length === 0) {
+              const statusRes = await fetch(`${repoApi}/commits/${headSha}/status`, {
+                headers: { Accept: "application/vnd.github+json" },
+              });
+              if (statusRes.ok) {
+                const statusJson = await statusRes.json();
+                if (Array.isArray(statusJson?.statuses)) {
+                  commitStatuses = statusJson.statuses;
+                }
+              }
+            }
+          } catch {
+            // Gracefully fall back to diff-only audit if check-runs rate-limit or fail
+          }
+        }
+
+        const ciLedger = buildLedgerFromGitHubChecks(checkRuns, commitStatuses);
+
         currentPresetId = "";
         currentExistingFiles = {};
         currentAuditMeta = {
           repoName: `${parsed.owner}/${parsed.repo}`,
           branch: prJson.head?.ref || "pr-head",
-          commitSha: (prJson.head?.sha || "HEAD").slice(0, 7),
+          commitSha: (headSha || "HEAD").slice(0, 7),
           scope: `PR #${parsed.number}`,
         };
 
         $("claim-input").value = claimText;
         $("diff-input").value = diffText;
-        $("ledger-input").value = "[]";
+        $("ledger-input").value = serializeSimpleLedger(ciLedger);
         renderPresetCards();
         recomputeAudit();
 
+        const fileCount = Array.isArray(filesJson) ? filesJson.length : 0;
         statusEl.style.color = "var(--forest)";
-        statusEl.textContent = `Loaded PR #${parsed.number} (${Array.isArray(filesJson) ? filesJson.length : 0} file(s))`;
+        statusEl.textContent = `Loaded PR #${parsed.number} (${fileCount} file(s), ${ciLedger.length} CI check(s))`;
       } catch (err) {
         statusEl.style.color = "var(--crimson)";
         statusEl.textContent = err instanceof Error ? err.message : String(err);
@@ -858,6 +909,20 @@
     $("audit-pr-btn").addEventListener("click", auditLivePr);
     $("pr-url-input").addEventListener("keydown", (e) => {
       if (e.key === "Enter") auditLivePr();
+    });
+    document.querySelectorAll(".pr-sample-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        $("pr-url-input").value = btn.dataset.pr || "";
+        auditLivePr();
+      });
+    });
+    $("share-pr-btn").addEventListener("click", async () => {
+      const raw = $("pr-url-input").value.trim() || "honojs/hono#5705";
+      const shareUrl = `${location.origin}${location.pathname}?pr=${encodeURIComponent(raw)}`;
+      await navigator.clipboard?.writeText(shareUrl);
+      const old = $("share-pr-btn").textContent;
+      $("share-pr-btn").textContent = "Copied Link!";
+      setTimeout(() => { $("share-pr-btn").textContent = old; }, 1200);
     });
 
     function parseLedgerText(raw) {
@@ -1091,7 +1156,9 @@
         if (mcp) flags.push("--mcp");
       }
 
-      $("setup-cli-out").textContent = `npx git-receipts init ${flags.join(" ") || "--all"}`;
+      const flagStr = flags.join(" ") || "--all";
+      $("setup-cli-out").textContent =
+        `# Instant zero-setup run directly from GitHub:\nnpx -y github:lohyeulam-stack/show-me-the-receipts init ${flagStr}\n\n# Or via npm once installed:\nnpx git-receipts init ${flagStr}`;
 
       const previews = [];
       if (claude) {

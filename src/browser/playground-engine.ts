@@ -2,6 +2,8 @@ export {
   audit,
   BENCHMARK_CORPUS,
   buildLedger,
+  buildLedgerFromGitHubChecks,
+  classifyGitHubCheckCategory,
   parseGitHubPrRef,
   PLAYGROUND_PRESETS,
   reconstructDiffFromPrFiles,

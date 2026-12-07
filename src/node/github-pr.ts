@@ -1,5 +1,10 @@
 import { audit } from "../core/audit.js";
-import { parseGitHubPrRef } from "../core/pr-url.js";
+import {
+  buildLedgerFromGitHubChecks,
+  parseGitHubPrRef,
+  type GitHubCheckRunItem,
+  type GitHubCommitStatusItem,
+} from "../core/pr-url.js";
 import type { ReceiptReport, ReceiptsConfig } from "../core/types.js";
 import { loadConfig } from "./config.js";
 
@@ -82,18 +87,61 @@ export async function fetchAndAuditGitHubPr(
     base?: { ref?: string };
   };
 
-  const diffRes = await fetch(prUrl, {
+  const headSha = metaJson.head?.sha ?? "";
+  const diffPromise = fetch(prUrl, {
     headers: {
       ...baseHeaders,
       Accept: "application/vnd.github.v3.diff",
     },
   });
+  const checkRunsPromise = headSha
+    ? fetch(`${apiBase}/repos/${parsed.owner}/${parsed.repo}/commits/${headSha}/check-runs?per_page=100`, {
+        headers: {
+          ...baseHeaders,
+          Accept: "application/vnd.github+json",
+        },
+      }).catch(() => null)
+    : Promise.resolve(null);
+
+  const [diffRes, checkRunsRes] = await Promise.all([diffPromise, checkRunsPromise]);
 
   if (!diffRes.ok) {
     throw new Error(`Failed to fetch unified PR diff from GitHub (${diffRes.status}).`);
   }
 
   const diffText = await diffRes.text();
+
+  let checkRuns: GitHubCheckRunItem[] = [];
+  if (checkRunsRes && checkRunsRes.ok) {
+    const checkJson = (await checkRunsRes.json().catch(() => null)) as {
+      check_runs?: GitHubCheckRunItem[];
+    } | null;
+    if (Array.isArray(checkJson?.check_runs)) {
+      checkRuns = checkJson.check_runs;
+    }
+  }
+
+  let commitStatuses: GitHubCommitStatusItem[] = [];
+  if (checkRuns.length === 0 && headSha) {
+    const statusRes = await fetch(
+      `${apiBase}/repos/${parsed.owner}/${parsed.repo}/commits/${headSha}/status`,
+      {
+        headers: {
+          ...baseHeaders,
+          Accept: "application/vnd.github+json",
+        },
+      },
+    ).catch(() => null);
+    if (statusRes && statusRes.ok) {
+      const statusJson = (await statusRes.json().catch(() => null)) as {
+        statuses?: GitHubCommitStatusItem[];
+      } | null;
+      if (Array.isArray(statusJson?.statuses)) {
+        commitStatuses = statusJson.statuses;
+      }
+    }
+  }
+
   const prMeta: GitHubPrMeta = {
     owner: parsed.owner,
     repo: parsed.repo,
@@ -104,7 +152,7 @@ export async function fetchAndAuditGitHubPr(
     state: metaJson.state ?? "open",
     author: metaJson.user?.login ?? "unknown",
     headRef: metaJson.head?.ref ?? "head",
-    headSha: metaJson.head?.sha ?? "HEAD",
+    headSha: headSha || "HEAD",
     baseRef: metaJson.base?.ref ?? "main",
   };
 
@@ -118,10 +166,11 @@ export async function fetchAndAuditGitHubPr(
   }
 
   const claimText = [prMeta.title, prMeta.body].filter(Boolean).join("\n\n");
+  const ledger = buildLedgerFromGitHubChecks(checkRuns, commitStatuses);
   const report = audit({
     diffText,
     claimText: claimText || undefined,
-    ledger: [],
+    ledger,
     repoName: `${prMeta.owner}/${prMeta.repo}`,
     branch: prMeta.headRef,
     commitSha: prMeta.headSha.slice(0, 7),
