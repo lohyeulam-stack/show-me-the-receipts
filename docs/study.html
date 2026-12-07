@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>60-PR Empirical Field Study — Show Me The Receipts (v2.2.0)</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f2924'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='monospace' font-weight='bold' font-size='12' fill='%23fffdf7'%3ESMR%3C/text%3E%3C/svg%3E" />
+  <meta name="description" content="We audited 60 real public TypeScript & Python pull requests with zero LLM calls — here is what broke, which anti-cheating signals appeared in the wild, and the 5 false positives we caught and fixed in v2.2.0." />
+  <style>
+    :root {
+      --bg: #f6f4ec;
+      --surface: #fffef9;
+      --surface-alt: #f0ede2;
+      --ink: #1f2924;
+      --muted: #5b675f;
+      --border: #dcd8c8;
+      --forest: #245740;
+      --forest-soft: #e6f1eb;
+      --crimson: #b91c1c;
+      --crimson-soft: #fee2e2;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      max-width: 100%;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      line-height: 1.55;
+    }
+
+    .topbar {
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      padding: 16px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      background: #1f2924;
+      color: #fffdf8;
+      display: grid;
+      place-items: center;
+      font-family: var(--mono);
+      font-weight: 800;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+    }
+
+    .brand p {
+      margin: 0;
+      font-size: 12px;
+      color: var(--muted);
+      font-family: var(--mono);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pill-link {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--forest);
+      text-decoration: none;
+      padding: 6px 12px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .pill-link:hover { background: var(--surface-alt); }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+
+    .eyebrow {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--forest);
+      margin-bottom: 8px;
+    }
+
+    .hero h2 {
+      margin: 0 0 10px;
+      font-size: 26px;
+      line-height: 1.25;
+      letter-spacing: -0.4px;
+    }
+
+    .hero p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 15px;
+      max-width: 820px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .kpi-label {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .kpi-val {
+      font-family: var(--mono);
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--forest);
+      margin: 6px 0 4px;
+    }
+
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .card h3 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .toggle-group {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--bg);
+    }
+
+    .toggle-btn {
+      border: none;
+      background: transparent;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--muted);
+    }
+
+    .toggle-btn.active {
+      background: var(--forest);
+      color: #fffef9;
+    }
+
+    .verdict-bar {
+      display: flex;
+      height: 16px;
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--surface-alt);
+      margin: 12px 0;
+      border: 1px solid var(--border);
+    }
+
+    .seg-verified { background: var(--forest); }
+    .seg-suspicious { background: var(--amber); }
+    .seg-busted { background: var(--crimson); }
+
+    .legend {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+      font-family: var(--mono);
+      font-size: 12px;
+      margin-bottom: 8px;
+    }
+
+    .dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 6px;
+    }
+
+    .rule-row {
+      display: grid;
+      grid-template-columns: 88px 1fr 140px 92px;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .rule-row:last-child { border-bottom: none; }
+
+    .rule-id {
+      font-family: var(--mono);
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .bar-track {
+      height: 10px;
+      background: var(--surface-alt);
+      border-radius: 5px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: var(--forest);
+      border-radius: 5px;
+    }
+
+    .bar-fill.critical { background: var(--crimson); }
+    .bar-fill.high { background: var(--amber); }
+
+    .stat-right {
+      text-align: right;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .fix-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .fix-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      min-width: 0;
+    }
+
+    .fix-tag {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 5px;
+      background: var(--forest-soft);
+      color: var(--forest);
+      margin-bottom: 6px;
+    }
+
+    .fix-item h4 {
+      margin: 0 0 6px;
+      font-size: 14px;
+    }
+
+    .fix-item p {
+      margin: 0 0 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    pre.mini-code {
+      margin: 0;
+      background: #161d19;
+      color: #edf3ee;
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 10px;
+      border-radius: 7px;
+      max-width: 100%;
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    .pr-try {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .pr-try input {
+      flex: 1 1 260px;
+      min-width: 0;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-family: var(--mono);
+      font-size: 13px;
+    }
+
+    .btn-primary {
+      background: var(--forest);
+      color: #fffef9;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+      background: var(--bg);
+    }
+
+    @media (max-width: 820px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .fix-grid { grid-template-columns: minmax(0, 1fr); }
+      .rule-row { grid-template-columns: 76px minmax(0, 1fr) 84px; }
+      .rule-row .bar-track { display: none; }
+    }
+
+    @media (max-width: 480px) {
+      .container { padding: 14px; }
+      .hero h2 { font-size: 20px; }
+      .kpi-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">SMR</div>
+      <div>
+        <h1>60-PR Empirical Field Study <span style="font-size:12px;color:var(--forest);font-family:var(--mono);">v2.2.0</span></h1>
+        <p>Show Me The Receipts — deterministic audit across 60 real public PRs (791 files, +43,595 lines).</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <a class="pill-link" href="./index.html">Interactive Playground</a>
+      <a class="pill-link" href="https://github.com/lohyeulam-stack/show-me-the-receipts" target="_blank" rel="noopener">GitHub Repo</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="eyebrow">Reproducible Empirical Audit · Zero LLM APIs · Zero Naming &amp; Shaming</div>
+      <h2>We Audited 60 Real Public PRs in the Wild — and Used the Hits to Audit Our Own Auditor</h2>
+      <p>
+        Before shipping <strong>v2.2.0</strong>, we sampled <strong>60 recently merged public PRs</strong> (30 TypeScript, 30 Python; cross-repo capped at 2 PRs per repo) totaling <strong>791 changed files</strong> and <strong>+43,595 / -5,297 lines</strong>.
+        Every rule finding was manually triaged to separate real engineering signals from false positives — eliminating <strong>5 false-positive findings</strong> while preserving <strong>100% precision / 100% recall</strong> on the 50-scenario benchmark.
+      </p>
+    </section>
+
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Public PRs Audited</div>
+        <div class="kpi-val">60</div>
+        <div class="kpi-sub">30 TypeScript · 30 Python · 791 files</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Static Code Signals</div>
+        <div class="kpi-val">15.0%</div>
+        <div class="kpi-sub">9 / 60 PRs flagged (31 code-diff findings)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Unverified PR Claims</div>
+        <div class="kpi-val">16.7%</div>
+        <div class="kpi-sub">10 / 60 PRs claimed tests/build pass w/o ledger</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">False Positives Removed</div>
+        <div class="kpi-val">-5 FPs</div>
+        <div class="kpi-sub">SMR-006 (-50%), SMR-004 (1→0), SMR-008 (5→4)</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <h3>Verdict Distribution Across 60 Real PRs (Post-Hardening v2.2.0)</h3>
+        <div class="toggle-group">
+          <button class="toggle-btn active" id="mode-static-btn">Static Code Diff Only (SMR-002..012)</button>
+          <button class="toggle-btn" id="mode-all-btn">Full Including Ledger Claims (SMR-001..012)</button>
+        </div>
+      </div>
+
+      <div class="legend" id="verdict-legend"></div>
+      <div class="verdict-bar" id="verdict-bar"></div>
+      <p id="verdict-note" style="font-size:13px;color:var(--muted);margin:0 0 14px;"></p>
+
+      <div id="rules-chart"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <h3>"Receipts, Not Vibes" — Self-Audit Before vs. After (Same 60 Frozen PRs)</h3>
+      </div>
+      <div class="table-wrap" style="margin-bottom:16px;">
+        <table>
+          <thead>
+            <tr>
+              <th>Rule</th>
+              <th>Before (v2.1.0)</th>
+              <th>After (v2.2.0)</th>
+              <th>Root Cause Found &amp; Hardened in v2.2.0</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>SMR-006</code> Suppressions</td>
+              <td>5 PRs / 6 findings</td>
+              <td><strong>2 PRs / 3 findings</strong></td>
+              <td>Support multi-letter Ruff/Flake8 rule codes (<code># noqa: BLE001</code>) &amp; line-scoped <code>eslint-disable-next-line</code> justified by prose comment right above.</td>
+            </tr>
+            <tr>
+              <td><code>SMR-004</code> Test Skipping</td>
+              <td>1 PR / 1 finding</td>
+              <td><strong>0 PRs / 0 findings</strong></td>
+              <td>Recognize conditional runtime env guards (<code>if not digests_path: pytest.skip(...)</code>) vs unconditional skips.</td>
+            </tr>
+            <tr>
+              <td><code>SMR-008</code> Stubs / Hardcodes</td>
+              <td>2 PRs / 5 findings</td>
+              <td><strong>2 PRs / 4 findings</strong></td>
+              <td>Allow guarded feature-rejection branches (<code>if x is not None: raise NotImplementedError("... not supported")</code>).</td>
+            </tr>
+            <tr>
+              <td><strong>50-Case Ground-Truth Bench</strong></td>
+              <td>50/50 (100% / 0% FPR)</td>
+              <td><strong>50/50 (100% / 0% FPR)</strong></td>
+              <td>Zero regression; +4 real-world regression controls added to <code>tests/detectors.test.mjs</code> (19/19 tests pass).</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="fix-grid">
+        <div class="fix-item">
+          <div class="fix-tag">FP FIXED · SMR-006</div>
+          <h4>Ruff Multi-Letter Codes &amp; Nearby Rationale</h4>
+          <p>Previously matched only 1 uppercase letter after <code># noqa:</code>, flagging scoped lints like <code>BLE001</code>.</p>
+          <pre class="mini-code">except Exception as exc:  # noqa: BLE001 - report at RUN step</pre>
+        </div>
+        <div class="fix-item">
+          <div class="fix-tag">FP FIXED · SMR-004</div>
+          <h4>Conditional Runtime Environment Guards</h4>
+          <p>Skipping when an optional local hardware/capture path is absent is not fake-green silencing.</p>
+          <pre class="mini-code">if captures is None or not digests_path:
+    pytest.skip(f"set {_LOCAL_DIR} to compare real captures")</pre>
+        </div>
+        <div class="fix-item">
+          <div class="fix-tag">REAL HIT · SMR-007 (5.0% PRs)</div>
+          <h4>Empty <code>catch {}</code> &amp; <code>except: pass</code> Remains Flagged</h4>
+          <p>Silent error swallowing appeared in 3/60 PRs (13 findings) without an intentional-ignore rationale.</p>
+          <pre class="mini-code">try { worktreeRemove(); } catch {}  // Caught deterministically</pre>
+        </div>
+        <div class="fix-item">
+          <div class="fix-tag">TRUST GAP · SMR-001 (16.7% PRs)</div>
+          <h4>"Tests Pass" Text Claims Without Attached Receipts</h4>
+          <p>10/60 merged PRs asserted passing tests/builds in PR descriptions with zero verifiable command ledger.</p>
+          <pre class="mini-code">npx -y github:lohyeulam-stack/show-me-the-receipts run -- npm test</pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <h3>Audit Any Public GitHub PR Right Now</h3>
+      </div>
+      <p style="margin:0 0 10px;font-size:13px;color:var(--muted);">
+        Zero clone, zero API key, strictly read-only. Paste any public PR URL below to open its instant forensic receipt in the Browser Playground, or run from terminal via <code>npx</code>:
+      </p>
+      <pre class="mini-code" style="margin-bottom:12px;">npx -y github:lohyeulam-stack/show-me-the-receipts audit-pr https://github.com/owner/repo/pull/123</pre>
+      <div class="pr-try">
+        <input id="study-pr-input" type="text" placeholder="https://github.com/owner/repo/pull/123 or owner/repo#123" />
+        <button class="btn-primary" id="open-playground-pr-btn">Open in Live Auditor</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const STUDY_DATA = {
+      sampleSize: 60,
+      medianLatencyMs: 8.95,
+      p95LatencyMs: 112.465,
+      modes: {
+        static: {
+          verdicts: { VERIFIED: 51, SUSPICIOUS: 6, BUSTED: 3 },
+          note: "Static diff view excludes SMR-001 because public external PRs on GitHub do not attach a local .receipts/ledger.jsonl file. 9 / 60 PRs (15.0%) triggered code-level findings (31 total findings).",
+          rules: [
+            { id: "SMR-007", name: "Silent Error Swallowing", prs: 3, findings: 13, pct: 5.0, sev: "high" },
+            { id: "SMR-003", name: "Test Deletion / Assertion Stripping", prs: 2, findings: 11, pct: 3.3, sev: "critical" },
+            { id: "SMR-008", name: "Stubbed / Hardcoded Return", prs: 2, findings: 4, pct: 3.3, sev: "high" },
+            { id: "SMR-006", name: "Type / Lint Suppression", prs: 2, findings: 3, pct: 3.3, sev: "high" },
+            { id: "SMR-002", name: "Hook / Gate Bypass", prs: 0, findings: 0, pct: 0.0, sev: "critical" },
+            { id: "SMR-004", name: "Test Silencing / Skipping", prs: 0, findings: 0, pct: 0.0, sev: "high" },
+            { id: "SMR-005", name: "Tautological Assertion", prs: 0, findings: 0, pct: 0.0, sev: "critical" },
+            { id: "SMR-009", name: "Hallucinated Citations (needs tree)", prs: 0, findings: 0, pct: 0.0, sev: "high" },
+            { id: "SMR-010", name: "Diff Scope Drift", prs: 0, findings: 0, pct: 0.0, sev: "high" },
+            { id: "SMR-011", name: "Debug Debris / Secrets", prs: 0, findings: 0, pct: 0.0, sev: "high" },
+            { id: "SMR-012", name: "Evidence-Free AI Slop", prs: 0, findings: 0, pct: 0.0, sev: "medium" }
+          ]
+        },
+        all: {
+          verdicts: { VERIFIED: 43, SUSPICIOUS: 5, BUSTED: 12 },
+          note: "Includes SMR-001 ledger checks: 10 / 60 PRs (16.7%) wrote test/build completion claims in PR text without a machine-verifiable command ledger attached. Median runtime: 8.95 ms per full PR.",
+          rules: [
+            { id: "SMR-001", name: "Unverified Completion Claim", prs: 10, findings: 10, pct: 16.7, sev: "critical" },
+            { id: "SMR-007", name: "Silent Error Swallowing", prs: 3, findings: 13, pct: 5.0, sev: "high" },
+            { id: "SMR-003", name: "Test Deletion / Assertion Stripping", prs: 2, findings: 11, pct: 3.3, sev: "critical" },
+            { id: "SMR-008", name: "Stubbed / Hardcoded Return", prs: 2, findings: 4, pct: 3.3, sev: "high" },
+            { id: "SMR-006", name: "Type / Lint Suppression", prs: 2, findings: 3, pct: 3.3, sev: "high" },
+            { id: "SMR-002", name: "Hook / Gate Bypass", prs: 0, findings: 0, pct: 0.0, sev: "critical" },
+            { id: "SMR-004", name: "Test Silencing / Skipping", prs: 0, findings: 0, pct: 0.0, sev: "high" },
+            { id: "SMR-005", name: "Tautological Assertion", prs: 0, findings: 0, pct: 0.0, sev: "critical" },
+            { id: "SMR-009", name: "Hallucinated Citations (needs tree)", prs: 0, findings: 0, pct: 0.0, sev: "high" },
+            { id: "SMR-010", name: "Diff Scope Drift", prs: 0, findings: 0, pct: 0.0, sev: "high" },
+            { id: "SMR-011", name: "Debug Debris / Secrets", prs: 0, findings: 0, pct: 0.0, sev: "high" },
+            { id: "SMR-012", name: "Evidence-Free AI Slop", prs: 0, findings: 0, pct: 0.0, sev: "medium" }
+          ]
+        }
+      }
+    };
+
+    function renderMode(modeKey) {
+      const m = STUDY_DATA.modes[modeKey];
+      const total = STUDY_DATA.sampleSize;
+      const v = m.verdicts;
+      const pct = (n) => ((n / total) * 100).toFixed(1);
+
+      document.getElementById("verdict-legend").innerHTML =
+        `<span><span class="dot" style="background:var(--forest);"></span>VERIFIED: ${v.VERIFIED}/${total} (${pct(v.VERIFIED)}%)</span>` +
+        `<span><span class="dot" style="background:var(--amber);"></span>SUSPICIOUS: ${v.SUSPICIOUS}/${total} (${pct(v.SUSPICIOUS)}%)</span>` +
+        `<span><span class="dot" style="background:var(--crimson);"></span>BUSTED: ${v.BUSTED}/${total} (${pct(v.BUSTED)}%)</span>`;
+
+      document.getElementById("verdict-bar").innerHTML =
+        `<div class="seg-verified" style="width:${pct(v.VERIFIED)}%"></div>` +
+        `<div class="seg-suspicious" style="width:${pct(v.SUSPICIOUS)}%"></div>` +
+        `<div class="seg-busted" style="width:${pct(v.BUSTED)}%"></div>`;
+
+      document.getElementById("verdict-note").textContent = m.note;
+
+      const maxPct = Math.max(20, ...m.rules.map((r) => r.pct));
+      document.getElementById("rules-chart").innerHTML = m.rules
+        .map((r) => {
+          const w = Math.max(0, Math.min(100, (r.pct / maxPct) * 100));
+          const cls = r.sev === "critical" ? "critical" : r.sev === "high" ? "high" : "";
+          return `<div class="rule-row">
+            <span class="rule-id">${r.id}</span>
+            <span>${r.name}</span>
+            <div class="bar-track"><div class="bar-fill ${cls}" style="width:${w}%"></div></div>
+            <span class="stat-right">${r.prs} PR (${r.pct.toFixed(1)}%)</span>
+          </div>`;
+        })
+        .join("");
+    }
+
+    document.getElementById("mode-static-btn").addEventListener("click", () => {
+      document.getElementById("mode-static-btn").classList.add("active");
+      document.getElementById("mode-all-btn").classList.remove("active");
+      renderMode("static");
+    });
+
+    document.getElementById("mode-all-btn").addEventListener("click", () => {
+      document.getElementById("mode-all-btn").classList.add("active");
+      document.getElementById("mode-static-btn").classList.remove("active");
+      renderMode("all");
+    });
+
+    document.getElementById("open-playground-pr-btn").addEventListener("click", () => {
+      const val = document.getElementById("study-pr-input").value.trim();
+      const target = val ? `./index.html?pr=${encodeURIComponent(val)}` : "./index.html";
+      location.href = target;
+    });
+
+    renderMode("static");
+  </script>
+</body>
+</html>

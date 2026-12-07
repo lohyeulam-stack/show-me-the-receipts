@@ -58,3 +58,27 @@ test("CLI end-to-end: init --all, run, audit, verify, ledger verify, demo", () =
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
 });
+
+test("bin/cli.mjs and hooks/cli.bundle.mjs launchers both execute main once", () => {
+  const pkg = JSON.parse(
+    fs.readFileSync(path.resolve(__dirname, "../package.json"), "utf8"),
+  );
+  const binLauncher = path.resolve(__dirname, "../bin/cli.mjs");
+  const bundleLauncher = path.resolve(__dirname, "../hooks/cli.bundle.mjs");
+
+  const binVersion = execFileSync(process.execPath, [binLauncher, "--version"], {
+    encoding: "utf8",
+  }).trim();
+  assert.equal(binVersion, pkg.version);
+
+  const bundleVersion = execFileSync(process.execPath, [bundleLauncher, "--version"], {
+    encoding: "utf8",
+  }).trim();
+  assert.equal(bundleVersion, pkg.version);
+
+  const demoOut = execFileSync(process.execPath, [binLauncher, "demo"], {
+    encoding: "utf8",
+  });
+  assert.ok(demoOut.includes("BUSTED"));
+  assert.ok(demoOut.includes("VERIFIED"));
+});

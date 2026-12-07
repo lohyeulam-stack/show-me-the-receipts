@@ -106,3 +106,37 @@ test("All 12 detectors (SMR-001..SMR-012) fire on targeted violations and pass c
     diffText: "",
   });
 });
+
+test("Real-world false-positive regression guards hardened in v2.2.0", () => {
+  // 1. Multi-letter Ruff / Flake8 codes like # noqa: BLE001 stay clean while bare # noqa fires
+  assertClean({
+    diffText: `diff --git a/app/worker.py b/app/worker.py\n--- a/app/worker.py\n+++ b/app/worker.py\n@@ -1,1 +1,4 @@\n+try:\n+    run_job()\n+except Exception as exc:  # noqa: BLE001\n+    log_error(exc)`,
+  });
+  assertRuleFires("SMR-006", {
+    diffText: `diff --git a/app/worker.py b/app/worker.py\n--- a/app/worker.py\n+++ b/app/worker.py\n@@ -1,1 +1,2 @@\n+except Exception:  # noqa\n+    log_error()`,
+  });
+
+  // 2. Conditional runtime pytest.skip inside an env guard stays clean; unconditional skip fires
+  assertClean({
+    diffText: `diff --git a/tests/test_parity.py b/tests/test_parity.py\n--- a/tests/test_parity.py\n+++ b/tests/test_parity.py\n@@ -1,1 +1,4 @@\n+def test_local_capture(env):\n+    if not env.get("LOCAL_CAPTURE"):\n+        pytest.skip("optional local capture dataset missing")\n+    assert env["LOCAL_CAPTURE"]`,
+  });
+  assertRuleFires("SMR-004", {
+    diffText: `diff --git a/tests/test_parity.py b/tests/test_parity.py\n--- a/tests/test_parity.py\n+++ b/tests/test_parity.py\n@@ -1,1 +1,2 @@\n+def test_broken():\n+    pytest.skip("skipping unconditionally")`,
+  });
+
+  // 3. Guarded unsupported-option rejection in Python stays clean; bare stub NotImplementedError fires
+  assertClean({
+    diffText: `diff --git a/src/model.py b/src/model.py\n--- a/src/model.py\n+++ b/src/model.py\n@@ -1,1 +1,5 @@\n+def forward(image_embeds=None):\n+    if image_embeds is not None:\n+        raise NotImplementedError(\n+            "Precomputed image_embeds input is not supported. Pass pixel_values."\n+        )`,
+  });
+  assertRuleFires("SMR-008", {
+    diffText: `diff --git a/src/export.py b/src/export.py\n--- a/src/export.py\n+++ b/src/export.py\n@@ -1,1 +1,2 @@\n+def export_csv():\n+    raise NotImplementedError`,
+  });
+
+  // 4. Line-scoped eslint-disable with explanatory prose comment right above stays clean; blanket stays busted
+  assertClean({
+    diffText: `diff --git a/src/title.ts b/src/title.ts\n--- a/src/title.ts\n+++ b/src/title.ts\n@@ -1,1 +1,4 @@\n+// Terminal titles end at ASCII control characters supplied by model output.\n+const clean = (s: string) =>\n+  // eslint-disable-next-line no-control-regex\n+  s.replace(/[\\u0000-\\u001f]/g, " ");`,
+  });
+  assertRuleFires("SMR-006", {
+    diffText: `diff --git a/src/title.ts b/src/title.ts\n--- a/src/title.ts\n+++ b/src/title.ts\n@@ -1,1 +1,2 @@\n+// Temporary workaround for legacy caller mismatch.\n+/* eslint-disable */`,
+  });
+});

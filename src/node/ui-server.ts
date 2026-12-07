@@ -137,6 +137,16 @@ export function startUiServer(
               ? "text/css; charset=utf-8"
               : "application/octet-stream";
 
+    if (reqUrl.pathname === "/" || reqUrl.pathname === "/index.html") {
+      let html = fs.readFileSync(targetPath, "utf8");
+      if (!html.includes('name="smr-local-studio"')) {
+        html = html.replace("</head>", '  <meta name="smr-local-studio" content="1" />\n</head>');
+      }
+      res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
+      res.end(html);
+      return;
+    }
+
     res.writeHead(200, { "Content-Type": mime });
     fs.createReadStream(targetPath).pipe(res);
   });

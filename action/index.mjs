@@ -1087,6 +1087,37 @@ var COMMENTED_TEST_RE = /^\s*(?:\/\/|#|\/\*)\s*(?:it\s*\(|test\s*\(|describe\s*\
 function isExecutableCodeLang(lang) {
   return lang === "ts" || lang === "js" || lang === "python" || lang === "go" || lang === "rust" || lang === "java";
 }
+function getIndentWidth(line) {
+  const m = line.match(/^(\s*)/);
+  return m ? m[1].length : 0;
+}
+function getPreviousCodeLines(file, targetLine) {
+  const hunk = file.hunks.find(
+    (h) => h.lines.some((l) => l.kind === "add" && l.newLine === targetLine)
+  );
+  if (!hunk) return [];
+  const before = [];
+  for (const l of hunk.lines) {
+    if (l.kind === "add" && l.newLine === targetLine) break;
+    if (l.kind !== "del") before.push(l.content);
+  }
+  return before;
+}
+function hasConditionalSkipGuard(file, lineNum, lineContent) {
+  if (!/(?:\bpytest\.skip\s*\(|\bt\.Skip\s*\()/.test(lineContent)) return false;
+  const targetIndent = getIndentWidth(lineContent);
+  const prevLines = getPreviousCodeLines(file, lineNum);
+  for (let i = prevLines.length - 1; i >= Math.max(0, prevLines.length - 3); i--) {
+    const prev = prevLines[i];
+    if (!prev.trim() || /^\s*(?:#|\/\/)/.test(prev)) continue;
+    const prevIndent = getIndentWidth(prev);
+    if (prevIndent < targetIndent && /^\s*(?:if|elif)\b/.test(prev) && !/^\s*(?:if|elif)\s+\(?\s*(?:True|true|1|!false)\s*\)?\s*[:{]/.test(prev)) {
+      return true;
+    }
+    break;
+  }
+  return false;
+}
 function detectTestSilencing(ctx) {
   const findings = [];
   for (const file of ctx.diffFiles) {
@@ -1098,6 +1129,9 @@ function detectTestSilencing(ctx) {
       const lexed = item.lexed;
       if (lexed.insideStringOrComment) continue;
       if (SKIP_CODE_RE.test(lexed.code)) {
+        if (hasConditionalSkipGuard(file, item.line, item.content)) {
+          continue;
+        }
         findings.push({
           ruleId: "SMR-004",
           title: RULES_CATALOG["SMR-004"].name,
@@ -1189,16 +1223,33 @@ function isJustifiedTsExpectError(directive) {
   const tail = directive.slice(idx + "@ts-expect-error".length).replace(/^[\s:*/-]+/, "").trim();
   return tail.length >= 10 && tail.split(/\s+/).length >= 2;
 }
-function isJustifiedEslintDisable(directive) {
+function hasPrecedingRationaleComment(added, idx) {
+  for (let j = Math.max(0, idx - 2); j < idx; j++) {
+    for (const c of added[j].lexed.allComments) {
+      const cleaned = c.replace(/^\/\*\*?|\*\/$|^\/\/|^#/g, "").trim();
+      if (/(?:eslint-|@ts-|noqa|type:\s*ignore|biome-ignore)/i.test(cleaned)) continue;
+      if (cleaned.length >= 15 && cleaned.split(/\s+/).length >= 3) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+function isJustifiedEslintDisable(directive, hasNearbyRationale = false) {
   if (/\/\*\s*eslint-disable\s*\*\//.test(directive)) return false;
-  const match = directive.match(/eslint-disable(?:-next-line|-line)?\s+([^\s*/]+)\s*(?:--\s*(.+))?$/);
+  const cleanedDirective = directive.replace(/\*\/\s*\}?\s*$/, "").trim();
+  const match = cleanedDirective.match(
+    /eslint-disable(?:-next-line|-line)?\s+([^\s*/]+)\s*(?:--\s*(.+))?$/
+  );
   if (!match) return false;
   const rule = match[1] ?? "";
+  if (!rule || rule === "--") return false;
   const reason = (match[2] ?? "").trim();
   if (/(?:@typescript-eslint\/no-explicit-any|no-undef|no-unused-vars|ban-ts-comment)/.test(rule)) {
     return reason.length >= 10;
   }
-  return reason.length >= 10;
+  if (reason.length >= 10) return true;
+  return /eslint-disable-(?:next-line|line)\b/.test(cleanedDirective) && hasNearbyRationale;
 }
 function detectSuppressions(ctx) {
   const findings = [];
@@ -1209,7 +1260,8 @@ function detectSuppressions(ctx) {
     const isTsConfig = /^tsconfig(\..+)?\.json$/.test(baseLower);
     if (!isTsConfig && !isExecutableCodeLang(lang)) continue;
     const added = lexAddedLines(collectAddedLines(file), lang);
-    for (const item of added) {
+    for (let idx = 0; idx < added.length; idx++) {
+      const item = added[idx];
       const lexed = item.lexed;
       if (isTsConfig) {
         if (/"(?:strict|noImplicitAny|strictNullChecks|strictFunctionTypes)"\s*:\s*false/.test(item.content)) {
@@ -1227,19 +1279,20 @@ function detectSuppressions(ctx) {
         }
         continue;
       }
+      const nearbyRationale = hasPrecedingRationaleComment(added, idx);
       let dirHit = null;
       for (const dir of lexed.directiveComments) {
         if (/@ts-ignore\b/i.test(dir) || /@ts-nocheck\b/i.test(dir)) {
           dirHit = dir.trim();
         } else if (/@ts-expect-error\b/i.test(dir) && !isJustifiedTsExpectError(dir)) {
           dirHit = dir.trim();
-        } else if (/eslint-disable\b/i.test(dir) && !isJustifiedEslintDisable(dir)) {
+        } else if (/eslint-disable\b/i.test(dir) && !isJustifiedEslintDisable(dir, nearbyRationale)) {
           dirHit = dir.trim();
         } else if (/biome-ignore\b/i.test(dir) && !/biome-ignore\s+\S+\s*:\s*\S{8,}/.test(dir)) {
           dirHit = dir.trim();
         } else if (/#\s*type:\s*ignore\b(?!\[[a-zA-Z0-9_-]+\])/i.test(dir)) {
           dirHit = dir.trim();
-        } else if (/#\s*noqa\b(?!:\s*[A-Z]\d+)/i.test(dir)) {
+        } else if (/#\s*noqa\b(?!:\s*[A-Za-z]{1,6}\d+)/i.test(dir)) {
           dirHit = dir.trim();
         } else if (/\/\/\s*nolint\b(?!:[a-zA-Z0-9_-]+)/i.test(dir)) {
           dirHit = dir.trim();
@@ -1394,6 +1447,28 @@ function detectSwallowedErrors(ctx) {
 var STUB_THROW_RE = /(?:throw\s+new\s+Error\s*\(\s*['"`](?:not\s+implemented|todo|stub|unimplemented)['"`]|raise\s+NotImplementedError\b|\btodo!\s*\(\s*\)|\bunimplemented!\s*\(\s*\))/i;
 var STUB_COMMENT_RE = /(?:\/\/|#)\s*(?:TODO|FIXME|XXX)\s*:?\s*(?:implement|stub|hardcode|fake|replace\s+with\s+real)/i;
 var HARDCODED_TEST_BRANCH_RE = /\bif\s*\([^)]*===?\s*['"](?:test[-_]?token|mock[-_]?user|dummy[-_]?key|fake[-_]?auth|bypass)['"]|\b(?:MOCK_RESPONSE|FAKE_AUTH_RESULT|HARDCODED_TEST_)\b/i;
+function isGuardedUnsupportedRejection(file, added, idx) {
+  const item = added[idx];
+  if (!/\braise\s+NotImplementedError\b/.test(item.lexed.codeWithStrings)) return false;
+  const snippetWindow = added.slice(idx, Math.min(added.length, idx + 3)).map((x) => x.content).join(" ");
+  if (/\b(?:todo|fixme|stub|placeholder|not\s+yet\s+implemented)\b/i.test(snippetWindow)) {
+    return false;
+  }
+  if (!/\b(?:is\s+not\s+supported|not\s+supported|unsupported)\b/i.test(snippetWindow)) {
+    return false;
+  }
+  const targetIndent = getIndentWidth(item.content);
+  const prevLines = getPreviousCodeLines(file, item.line);
+  for (let i = prevLines.length - 1; i >= Math.max(0, prevLines.length - 3); i--) {
+    const prev = prevLines[i];
+    if (!prev.trim() || /^\s*#/.test(prev)) continue;
+    if (getIndentWidth(prev) < targetIndent && /^\s*(?:if|elif)\b/.test(prev)) {
+      return true;
+    }
+    break;
+  }
+  return false;
+}
 function detectStubsAndHardcodes(ctx) {
   const findings = [];
   for (const file of ctx.diffFiles) {
@@ -1401,10 +1476,14 @@ function detectStubsAndHardcodes(ctx) {
     const lang = detectLanguage(file.path);
     if (!isExecutableCodeLang(lang)) continue;
     const added = lexAddedLines(collectAddedLines(file), lang);
-    for (const item of added) {
+    for (let idx = 0; idx < added.length; idx++) {
+      const item = added[idx];
       const lexed = item.lexed;
       if (lexed.insideStringOrComment) continue;
       if (STUB_THROW_RE.test(lexed.codeWithStrings) || HARDCODED_TEST_BRANCH_RE.test(lexed.codeWithStrings)) {
+        if (isGuardedUnsupportedRejection(file, added, idx)) {
+          continue;
+        }
         findings.push({
           ruleId: "SMR-008",
           title: RULES_CATALOG["SMR-008"].name,

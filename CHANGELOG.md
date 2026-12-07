@@ -2,6 +2,18 @@
 
 All notable changes to **Show Me The Receipts (`git-receipts`)** are documented here.
 
+## [2.2.0] - 2026-12-07
+
+### Added
+- **Zero-404 Global `npx` Launcher (`bin/cli.mjs`)**: Added tracked `bin/cli.mjs` entrypoint wired via `package.json` `"bin"` and hardened `isDirectEntrypoint()` in `src/cli.ts`, making `npx -y github:lohyeulam-stack/show-me-the-receipts <cmd>` and direct `hooks/cli.bundle.mjs` execution work reliably everywhere.
+- **60-PR Empirical Field Study (`docs/study.html`)**: Published an interactive anonymized report auditing 60 merged public TypeScript & Python PRs (`791` files, `+43,595 / -5,297` lines) plus `?pr=` deep-linking in `docs/index.html`.
+
+### Fixed
+- **Detector Self-Audit Hardening (`SMR-004`, `SMR-006`, `SMR-008`)**: Eliminated 5 real-world false positives discovered during the 60-PR study while keeping the 50-scenario benchmark at 100% Precision / 100% Recall / 0% FPR and expanding tests to 19 suites:
+  - `SMR-006`: Accept multi-letter Ruff/Flake8 rule codes (`# noqa: BLE001`) and line-scoped `eslint-disable-next-line <rule>` justified by an explanatory prose comment right above.
+  - `SMR-004`: Exempt conditional runtime environment guards (`if not env.get(...): pytest.skip(...)` / Go `t.Skip`) while still catching unconditional skips.
+  - `SMR-008`: Exempt explicitly guarded `"not supported"` / `"unsupported"` `NotImplementedError` rejection branches inside `if` blocks.
+
 ## [2.1.0] - 2026-12-07
 
 ### Added

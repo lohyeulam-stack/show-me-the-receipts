@@ -1,14 +1,15 @@
 <p align="center"><img src="./logo.svg" alt="Show Me The Receipts —— 拿证据来：AI 编程防撒谎与确定性交付验证门禁" width="128" /></p>
 
-<h1 align="center">Show Me The Receipts（拿证据来 v2.1）</h1>
+<h1 align="center">Show Me The Receipts（拿证据来 v2.2）</h1>
 
 <p align="center"><strong>Receipts, not vibes. 零运行时依赖、毫秒级确定性的 AI 编程防撒谎与 Proof-of-Work 交付凭证引擎。</strong></p>
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License"></a>
-  <a href="https://github.com/lohyeulam-stack/show-me-the-receipts/releases"><img src="https://img.shields.io/badge/release-v2.1.0-166534" alt="Release v2.1.0"></a>
+  <a href="https://github.com/lohyeulam-stack/show-me-the-receipts/releases"><img src="https://img.shields.io/badge/release-v2.2.0-166534" alt="Release v2.2.0"></a>
   <a href="package.json"><img src="https://img.shields.io/badge/dependencies-0-brightgreen" alt="零运行时依赖"></a>
   <a href="https://lohyeulam-stack.github.io/show-me-the-receipts/"><img src="https://img.shields.io/badge/在线体验-Browser%20Playground-245740" alt="交互式 Playground"></a>
+  <a href="https://lohyeulam-stack.github.io/show-me-the-receipts/study.html"><img src="https://img.shields.io/badge/实证研究-60%20真实%20PR-1f2924" alt="60-PR Field Study"></a>
 </p>
 
 <p align="center">
@@ -59,9 +60,11 @@ AI 写代码最让人崩溃的瞬间：明明测试没跑过，却嘴硬回复 *
 ## ⚡ 30 秒上手
 
 ```bash
-# 0. 免克隆直接审计任意公开 GitHub Pull Request（立刻出红绿小票）
-npx git-receipts audit-pr https://github.com/owner/repo/pull/123
+# 0. 免克隆、无需等待 npm，直接从 GitHub 体验演示或体检任意公开 PR
+npx -y github:lohyeulam-stack/show-me-the-receipts demo
+npx -y github:lohyeulam-stack/show-me-the-receipts audit-pr https://github.com/owner/repo/pull/123
 
+# 如已通过 npm / 全局安装 git-receipts：
 # 1. 一键接入 Claude Code、Codex、Cursor、Git pre-commit、GitHub Action 和 MCP
 npx git-receipts init --all
 
@@ -105,7 +108,17 @@ npx git-receipts ui
 | **Recall（召回率）** | **100%**（30 TP / 0 FN） | `SMR-001`..`SMR-012` 全部 100% 命中 |
 | **F1 Score** | **100%** | — |
 | **False Positive Rate** | **0%** | 含文档讨论 `@ts-ignore`、测试重构拆分、诚实声明未测等 |
-| **总耗时** | **31ms**（平均 **0.62ms / 案例**） | 100% 本地确定性计算，零网络请求 |
+| **总耗时** | **32ms**（平均 **0.64ms / 案例**） | 100% 本地确定性计算，零网络请求 |
+
+---
+
+## 🔬 60 个真实公开 PR 实证体检（`v2.2.0` 自我审计升级）
+
+完整匿名交互式报告：👉 **[60-PR Empirical Field Study](https://lohyeulam-stack.github.io/show-me-the-receipts/study.html)**
+
+- **样本规模**：横向抽样 **60 个近期已合入的公开 GitHub PR**（TypeScript 30 个 + Python 30 个，单仓库最多 2 例），合计 **791 个改动文件**、**+43,595 / -5,297 行**，单 PR 完整扫描中位耗时 **8.95 ms**。
+- **真实信号分布**：在纯代码 Diff 规则（不含外部 PR 本身缺少本地账本的 `SMR-001`）中，**9 / 60 个 PR（15.0%）** 检出真实工程风险（`SMR-007` 空异常块 3 例、`SMR-003` 净删测试断言 2 例、`SMR-008` 未实现桩 2 例、`SMR-006` 屏蔽规则 2 例）；同时有 **10 / 60 个 PR（16.7%）** 仅在 PR 描述中文字宣称测试/构建通过而无可执行账本凭证（`SMR-001`）。
+- **用自己的尺子量自己**：我们对每一条命中逐行人工复核，精准抓出并修复了 **5 条真实误报**（多字母 Ruff 规则码 `# noqa: BLE001`、紧邻说明注释后的 `eslint-disable-next-line`、带环境判断的 `pytest.skip`、带 `if` 保护的 `is not supported` 异常分支），同时稳守 50 场景基准 **100% Precision / 100% Recall / 0% FPR**。
 
 ---
 

@@ -6,9 +6,10 @@
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License"></a>
-  <a href="https://github.com/lohyeulam-stack/show-me-the-receipts/releases"><img src="https://img.shields.io/badge/release-v2.1.0-166534" alt="Release v2.1.0"></a>
+  <a href="https://github.com/lohyeulam-stack/show-me-the-receipts/releases"><img src="https://img.shields.io/badge/release-v2.2.0-166534" alt="Release v2.2.0"></a>
   <a href="package.json"><img src="https://img.shields.io/badge/dependencies-0-brightgreen" alt="Zero Dependencies"></a>
   <a href="https://lohyeulam-stack.github.io/show-me-the-receipts/"><img src="https://img.shields.io/badge/playground-live%20in%20browser-245740" alt="Interactive Playground"></a>
+  <a href="https://lohyeulam-stack.github.io/show-me-the-receipts/study.html"><img src="https://img.shields.io/badge/field%20study-60%20real%20PRs-1f2924" alt="60-PR Field Study"></a>
   <a href="action.yml"><img src="https://img.shields.io/badge/GitHub%20Action-PR%20Gate-1f2924" alt="GitHub Action"></a>
 </p>
 
@@ -60,9 +61,11 @@ AI coding agents love saying *"✅ All tests pass, ready for production!"* right
 ## ⚡ 30-Second Quickstart
 
 ```bash
-# 0. Audit any public GitHub Pull Request without cloning
-npx git-receipts audit-pr https://github.com/owner/repo/pull/123
+# 0. Run immediately from GitHub without cloning or npm setup
+npx -y github:lohyeulam-stack/show-me-the-receipts demo
+npx -y github:lohyeulam-stack/show-me-the-receipts audit-pr https://github.com/owner/repo/pull/123
 
+# Or once installed from npm / globally as `git-receipts`:
 # 1. Install hooks & rules across Claude Code, Codex, Cursor, Git, CI & MCP
 npx git-receipts init --all
 
@@ -123,7 +126,17 @@ Run the exact benchmark locally anytime (`npm run bench`) or in your browser on 
 | **Recall** | **100%** (30 TP / 0 FN) | All 12 rules `SMR-001`..`SMR-012` at 100% detection |
 | **F1 Score** | **100%** | — |
 | **False Positive Rate** | **0%** | Tested against docs mentioning `@ts-ignore`, cross-file splits, justified ignores |
-| **Total Runtime** | **31ms** (**0.62ms / case**) | 100% local deterministic engine, zero API calls |
+| **Total Runtime** | **32ms** (**0.64ms / case**) | 100% local deterministic engine, zero API calls |
+
+---
+
+## 🔬 60-PR Empirical Field Study (`v2.2.0` Self-Audit)
+
+Explore the anonymized interactive report at **[lohyeulam-stack.github.io/show-me-the-receipts/study.html](https://lohyeulam-stack.github.io/show-me-the-receipts/study.html)**.
+
+- **Cohort**: 60 real merged public GitHub PRs (30 TypeScript + 30 Python, max 2 PRs/repo), spanning **791 changed files** (**+43,595 / -5,297** lines), audited in **8.95 ms** median latency per full PR.
+- **What Triggered in the Wild**: **9 / 60 PRs (15.0%)** surfaced static code findings across `SMR-007` silent `catch`/`except: pass` (3 PRs), `SMR-003` net test stripping (2 PRs), `SMR-008` unimplemented stubs (2 PRs), and `SMR-006` suppressions (2 PRs); additionally **10 / 60 PRs (16.7%)** claimed passing tests/builds in PR prose without an attached execution ledger (`SMR-001`).
+- **We Audited Our Own Auditor**: Manual triage of every raw finding caught and eliminated **5 real-world false positives** in `v2.2.0` (multi-letter Ruff `# noqa: BLE001`, nearby-comment `eslint-disable-next-line`, conditional env `pytest.skip(...)`, and guarded `"not supported"` `NotImplementedError` branches) while holding the 50-scenario benchmark at **100% / 100% / 0% FPR**.
 
 ---
 

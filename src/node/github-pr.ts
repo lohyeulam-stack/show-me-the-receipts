@@ -44,7 +44,7 @@ export async function fetchAndAuditGitHubPr(
   const prUrl = `${apiBase}/repos/${parsed.owner}/${parsed.repo}/pulls/${parsed.number}`;
 
   const baseHeaders: Record<string, string> = {
-    "User-Agent": "git-receipts/2.1.0",
+    "User-Agent": "git-receipts/2.2.0",
   };
   if (token) {
     baseHeaders.Authorization = `Bearer ${token}`;

@@ -35,6 +35,10 @@ function ensureCliExecutable() {
   fs.writeFileSync(cliPath, normalized, "utf8");
   try {
     fs.chmodSync(cliPath, 0o755);
+    const binLauncher = path.join(rootDir, "bin", "cli.mjs");
+    if (fs.existsSync(binLauncher)) {
+      fs.chmodSync(binLauncher, 0o755);
+    }
   } catch {
     // chmod may be a no-op on Windows
   }

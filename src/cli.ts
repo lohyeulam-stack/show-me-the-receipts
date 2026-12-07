@@ -1,6 +1,7 @@
 import { exec } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { audit } from "./core/audit.js";
 import { runBenchmark } from "./core/benchmark.js";
 import { PLAYGROUND_PRESETS } from "./core/presets.js";
@@ -23,7 +24,7 @@ import { clearLedger, readLedger, recordCommand, verifyLedgerFile } from "./node
 import { startMcpServer } from "./node/mcp-server.js";
 import { startUiServer } from "./node/ui-server.js";
 
-const VERSION = "2.1.0";
+const VERSION = "2.2.0";
 
 function printHelp(): void {
   console.log(`Show Me The Receipts (git-receipts v${VERSION})
@@ -418,13 +419,25 @@ export async function main(argv: string[] = process.argv.slice(2)): Promise<numb
   }
 }
 
-const isEntrypoint =
-  typeof process !== "undefined" &&
-  Array.isArray(process.argv) &&
-  process.argv[1] &&
-  (process.argv[1].endsWith("cli.js") || process.argv[1].endsWith("cli.ts"));
+function isDirectEntrypoint(): boolean {
+  if (typeof process === "undefined" || !Array.isArray(process.argv) || !process.argv[1]) {
+    return false;
+  }
+  try {
+    const selfPath = fs.realpathSync(fileURLToPath(import.meta.url));
+    const entryPath = fs.realpathSync(process.argv[1]);
+    if (selfPath === entryPath) return true;
+  } catch {
+    // Ignore realpath errors on virtual paths
+  }
+  return (
+    process.argv[1].endsWith("cli.js") ||
+    process.argv[1].endsWith("cli.ts") ||
+    process.argv[1].endsWith("cli.bundle.mjs")
+  );
+}
 
-if (isEntrypoint) {
+if (isDirectEntrypoint()) {
   main().then((code) => {
     // Do not force-exit if running persistent mcp or ui servers
     const cmd = process.argv[2];

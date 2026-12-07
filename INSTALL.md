@@ -5,10 +5,15 @@
 Zero runtime dependencies (`Node.js >= 20`):
 
 ```bash
-# Auto-configure Claude Code hooks, Codex AGENTS.md, Cursor rules, Git hook, GitHub Action & MCP
-npx git-receipts init --all
+# Try immediately from GitHub (no clone or npm install required)
+npx -y github:lohyeulam-stack/show-me-the-receipts demo
+npx -y github:lohyeulam-stack/show-me-the-receipts audit-pr https://github.com/owner/repo/pull/123
 
-# Or target specific runtimes
+# Auto-configure Claude Code hooks, Codex AGENTS.md, Cursor rules, Git hook, GitHub Action & MCP
+npx -y github:lohyeulam-stack/show-me-the-receipts init --all
+
+# Or via npm package `git-receipts`:
+npx git-receipts init --all
 npx git-receipts init --claude --mcp --git
 ```
 
