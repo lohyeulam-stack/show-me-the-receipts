@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: [20, 22]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+
+      - name: Install devDependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Build CLI, Action & Browser Bundle
+        run: npm run build
+
+      - name: Run full node:test suite
+        run: npm test
+
+      - name: Run 50-Scenario Benchmark
+        run: npm run bench
+
+      - name: Verify Claude SessionStart Hook
+        run: node hooks/always-on.mjs
+
+      - name: Dogfood Self-Audit
+        run: node dist/cli.js audit --cwd .

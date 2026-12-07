@@ -1,3 +1,6 @@
+> **v2.0.0 Notice:** See [README.md](README.md) or [README.zh-CN.md](README.zh-CN.md) for the new zero-dependency CLI (\
+px git-receipts\), 12 deterministic anti-cheating detectors, Claude Code hooks, MCP server, GitHub Action, and [Live Playground](https://lohyeulam-stack.github.io/show-me-the-receipts/).
+
 <p align="center"><img src="./logo.png" alt="Show Me The Receipts — скилл доказательного вывода ИИ" width="140" /></p>
 
 <h1 align="center">Show Me The Receipts</h1>

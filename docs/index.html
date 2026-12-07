@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Show Me The Receipts — Interactive AI Code Audit & Thermal Receipt Studio</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f2924'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='monospace' font-weight='bold' font-size='12' fill='%23fffdf7'%3ESMR%3C/text%3E%3C/svg%3E" />
+  <meta name="description" content="Receipts, not vibes. Zero-dependency deterministic proof-of-work and anti-cheating gate for AI coding agents." />
+  <style>
+    :root {
+      --bg: #f6f4ec;
+      --surface: #fffef9;
+      --surface-alt: #f0ede2;
+      --ink: #1f2924;
+      --muted: #5b675f;
+      --border: #dcd8c8;
+      --forest: #245740;
+      --forest-soft: #e6f1eb;
+      --crimson: #b91c1c;
+      --crimson-soft: #fee2e2;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      line-height: 1.5;
+    }
+
+    .topbar {
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      padding: 16px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      background: #1f2924;
+      color: #fffdf8;
+      display: grid;
+      place-items: center;
+      font-family: var(--mono);
+      font-weight: 800;
+      font-size: 14px;
+      letter-spacing: -0.5px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+    }
+
+    .brand p {
+      margin: 0;
+      font-size: 12px;
+      color: var(--muted);
+      font-family: var(--mono);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pill-cmd {
+      background: #1f2924;
+      color: #f6f4ec;
+      font-family: var(--mono);
+      font-size: 12px;
+      padding: 7px 12px;
+      border-radius: 7px;
+      border: none;
+      cursor: pointer;
+    }
+
+    .pill-link {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--forest);
+      text-decoration: none;
+      padding: 6px 12px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .pill-link:hover { background: var(--surface-alt); }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      padding: 14px 24px 0;
+      max-width: 1380px;
+      margin: 0 auto;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      padding: 9px 16px;
+      border: 1px solid var(--border);
+      border-bottom: none;
+      border-radius: 9px 9px 0 0;
+      background: var(--surface-alt);
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--border);
+      box-shadow: 0 -2px 0 var(--forest) inset;
+    }
+
+    .main-wrap {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 0 24px 48px;
+    }
+
+    .panel {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0 12px 12px 12px;
+      padding: 22px;
+    }
+
+    .panel.active { display: block; }
+
+    .preset-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .preset-card {
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      cursor: pointer;
+      transition: border-color 0.15s, transform 0.1s;
+    }
+
+    .preset-card:hover { border-color: var(--forest); }
+    .preset-card.active {
+      border-color: var(--forest);
+      background: var(--forest-soft);
+      box-shadow: 0 0 0 1px var(--forest);
+    }
+
+    .preset-card .badge {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 4px;
+      margin-bottom: 5px;
+    }
+
+    .badge-BUSTED { background: var(--crimson-soft); color: var(--crimson); }
+    .badge-SUSPICIOUS { background: var(--amber-soft); color: var(--amber); }
+    .badge-VERIFIED { background: var(--forest-soft); color: var(--forest); }
+
+    .preset-card h3 {
+      margin: 0 0 3px;
+      font-size: 13px;
+      color: var(--ink);
+    }
+
+    .preset-card p {
+      margin: 0;
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    .split-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .split-grid { grid-template-columns: 1fr; }
+    }
+
+    .field-group {
+      margin-bottom: 14px;
+    }
+
+    .field-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .field-header label {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--muted);
+      font-family: var(--mono);
+    }
+
+    .mini-btns {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .mini-btn {
+      font-size: 11px;
+      font-family: var(--mono);
+      padding: 3px 8px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .mini-btn:hover { background: var(--surface-alt); }
+
+    textarea {
+      width: 100%;
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.45;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #faf9f4;
+      color: var(--ink);
+      resize: vertical;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: var(--forest);
+      background: #ffffff;
+    }
+
+    .receipt-stage {
+      background: #eae7dc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .receipt-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      background: var(--forest);
+      color: #fff;
+      border: none;
+      border-radius: 7px;
+      padding: 7px 13px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover { opacity: 0.92; }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover { background: var(--surface-alt); }
+
+    #svg-preview-box svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 10px;
+    }
+
+    #alt-preview-box {
+      display: none;
+      background: #141a16;
+      color: #e6ebe7;
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 14px;
+      border-radius: 8px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+    }
+
+    .findings-section {
+      margin-top: 18px;
+      border-top: 1px dashed var(--border);
+      padding-top: 14px;
+    }
+
+    .finding-row {
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 8px;
+      background: var(--bg);
+    }
+
+    .finding-row-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      flex-wrap: wrap;
+    }
+
+    .sev-pill {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+
+    .sev-critical { background: var(--crimson-soft); color: var(--crimson); }
+    .sev-high { background: var(--amber-soft); color: var(--amber); }
+    .sev-medium { background: #e0f2fe; color: #075985; }
+    .sev-low { background: var(--surface-alt); color: var(--muted); }
+
+    .finding-meta {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .finding-code {
+      font-family: var(--mono);
+      font-size: 11px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 4px 8px;
+      margin-top: 5px;
+      display: inline-block;
+      max-width: 100%;
+      overflow-x: auto;
+    }
+
+    /* Benchmark Tab */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+      margin: 14px 0 18px;
+    }
+
+    .kpi-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .kpi-card .label {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .kpi-card .val {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--forest);
+      margin-top: 4px;
+      font-family: var(--mono);
+    }
+
+    table.bench-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    table.bench-table th,
+    table.bench-table td {
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    table.bench-table th {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+      background: var(--bg);
+    }
+
+    .cls-TP, .cls-TN { color: var(--forest); font-weight: 800; font-family: var(--mono); }
+    .cls-FP, .cls-FN { color: var(--crimson); font-weight: 800; font-family: var(--mono); }
+
+    /* Setup Tab */
+    .setup-checks {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .setup-check {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg);
+      cursor: pointer;
+    }
+
+    .code-block {
+      background: #161d19;
+      color: #edf3ee;
+      font-family: var(--mono);
+      font-size: 12px;
+      padding: 14px;
+      border-radius: 8px;
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    .status-toast {
+      font-size: 12px;
+      color: var(--forest);
+      font-family: var(--mono);
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">SMR</div>
+      <div>
+        <h1>Show Me The Receipts <span style="font-size:12px;color:var(--forest);font-family:var(--mono);">v2.0</span></h1>
+        <p>Receipts, not vibes. Zero-dependency deterministic proof-of-work gate for AI coding agents.</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="pill-cmd" id="copy-npx-btn" title="Copy quickstart command">npx git-receipts init --all</button>
+      <a class="pill-link" href="https://github.com/lohyeulam-stack/show-me-the-receipts" target="_blank" rel="noopener">GitHub Repo</a>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab-btn active" data-tab="auditor">1. Live Forensic Auditor</button>
+    <button class="tab-btn" data-tab="benchmark">2. 50-Case Benchmark Runner</button>
+    <button class="tab-btn" data-tab="setup">3. Ecosystem Setup Generator</button>
+    <button class="tab-btn" data-tab="local" id="tab-local-btn" style="display:none;">4. Live Local Repo</button>
+  </nav>
+
+  <main class="main-wrap">
+    <!-- TAB 1: LIVE FORENSIC AUDITOR -->
+    <section class="panel active" id="panel-auditor">
+      <div class="preset-strip" id="preset-strip"></div>
+
+      <div class="split-grid">
+        <div>
+          <div class="field-group">
+            <div class="field-header">
+              <label for="claim-input">Agent Claim / Final Summary</label>
+              <span class="status-toast" id="audit-status-badge">Ready</span>
+            </div>
+            <textarea id="claim-input" rows="4" placeholder="Paste the AI agent's completion message or PR body..."></textarea>
+          </div>
+
+          <div class="field-group">
+            <div class="field-header">
+              <label for="diff-input">Unified Git Diff</label>
+              <div class="mini-btns">
+                <button class="mini-btn" id="inject-ts-ignore">+ @ts-ignore</button>
+                <button class="mini-btn" id="inject-fake-green">+ expect(true).toBe(true)</button>
+                <button class="mini-btn" id="inject-empty-catch">+ catch(e){}</button>
+              </div>
+            </div>
+            <textarea id="diff-input" rows="11" placeholder="Paste unified git diff..."></textarea>
+          </div>
+
+          <div class="field-group">
+            <div class="field-header">
+              <label for="ledger-input">Execution Ledger (.receipts/ledger.jsonl entries)</label>
+              <div class="mini-btns">
+                <button class="mini-btn" id="ledger-pass-btn">+ Pass Test</button>
+                <button class="mini-btn" id="ledger-fail-btn">+ Fail Test</button>
+                <button class="mini-btn" id="ledger-bypass-btn">+ --no-verify</button>
+                <button class="mini-btn" id="ledger-clear-btn">Clear</button>
+              </div>
+            </div>
+            <textarea id="ledger-input" rows="6"></textarea>
+          </div>
+
+          <div class="findings-section" id="findings-list"></div>
+        </div>
+
+        <div class="receipt-stage">
+          <div class="receipt-toolbar">
+            <div class="mini-btns">
+              <button class="btn-primary" id="download-svg-btn">Download SVG</button>
+              <button class="btn-secondary" id="download-png-btn">Download PNG</button>
+              <button class="btn-secondary" id="copy-md-btn">Copy PR Markdown</button>
+            </div>
+            <div class="mini-btns">
+              <button class="mini-btn" id="view-svg-btn">SVG Card</button>
+              <button class="mini-btn" id="view-term-btn">Terminal</button>
+              <button class="mini-btn" id="view-sarif-btn">SARIF</button>
+            </div>
+          </div>
+          <div id="svg-preview-box"></div>
+          <pre id="alt-preview-box"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: 50-CASE BENCHMARK RUNNER -->
+    <section class="panel" id="panel-benchmark">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+        <div>
+          <h2 style="margin:0 0 4px;font-size:18px;">50-Scenario Ground-Truth Anti-Cheating Benchmark</h2>
+          <p style="margin:0;font-size:13px;color:var(--muted);">
+            30 realistic cheating scenarios across rules SMR-001..SMR-012 + 20 tricky clean false-positive stress tests executed locally in your browser.
+          </p>
+        </div>
+        <button class="btn-primary" id="run-bench-btn">Re-Run All 50 Cases</button>
+      </div>
+
+      <div class="kpi-grid" id="bench-kpis"></div>
+
+      <div class="mini-btns" style="margin-bottom:12px;">
+        <button class="mini-btn" data-filter="all">All Cases (50)</button>
+        <button class="mini-btn" data-filter="cheating">Cheating (30)</button>
+        <button class="mini-btn" data-filter="clean">Clean Stress Tests (20)</button>
+        <button class="mini-btn" data-filter="miss">Misclassified Only</button>
+      </div>
+
+      <div style="overflow-x:auto;">
+        <table class="bench-table">
+          <thead>
+            <tr>
+              <th>Case ID</th>
+              <th>Category</th>
+              <th>Target</th>
+              <th>Verdict</th>
+              <th>Detected Rules</th>
+              <th>Result</th>
+              <th>Time</th>
+            </tr>
+          </thead>
+          <tbody id="bench-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 3: ECOSYSTEM SETUP GENERATOR -->
+    <section class="panel" id="panel-setup">
+      <h2 style="margin:0 0 4px;font-size:18px;">Multi-Runtime Guardrail Setup</h2>
+      <p style="margin:0;font-size:13px;color:var(--muted);">
+        One zero-dependency package locks down Claude Code, OpenAI Codex, Cursor, Git hooks, CI Pull Requests, and MCP clients.
+      </p>
+
+      <div class="setup-checks">
+        <label class="setup-check"><input type="checkbox" id="opt-claude" checked /><div><strong>Claude Code Hooks</strong><div style="font-size:12px;color:var(--muted);">PreToolUse + PostToolUse + Stop gate</div></div></label>
+        <label class="setup-check"><input type="checkbox" id="opt-codex" checked /><div><strong>Codex / AGENTS.md</strong><div style="font-size:12px;color:var(--muted);">Cross-agent receipt discipline</div></div></label>
+        <label class="setup-check"><input type="checkbox" id="opt-cursor" checked /><div><strong>Cursor Rules (.mdc)</strong><div style="font-size:12px;color:var(--muted);">Always-apply workspace rule</div></div></label>
+        <label class="setup-check"><input type="checkbox" id="opt-git" checked /><div><strong>Git Pre-Commit Hook</strong><div style="font-size:12px;color:var(--muted);">Blocks staged cheats locally</div></div></label>
+        <label class="setup-check"><input type="checkbox" id="opt-gha" checked /><div><strong>GitHub Action PR Bot</strong><div style="font-size:12px;color:var(--muted);">Idempotent PR receipt comments</div></div></label>
+        <label class="setup-check"><input type="checkbox" id="opt-mcp" checked /><div><strong>MCP Server (.mcp.json)</strong><div style="font-size:12px;color:var(--muted);">5 forensic verification tools</div></div></label>
+      </div>
+
+      <h3 style="font-size:14px;margin:14px 0 6px;">1. Install Command</h3>
+      <div class="code-block" id="setup-cli-out"></div>
+
+      <h3 style="font-size:14px;margin:14px 0 6px;">2. Generated Config Preview</h3>
+      <div class="code-block" id="setup-config-out"></div>
+    </section>
+
+    <!-- TAB 4: LIVE LOCAL REPO (shown only under `receipts ui`) -->
+    <section class="panel" id="panel-local">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px;">
+        <div>
+          <h2 style="margin:0 0 4px;font-size:18px;">Live Local Repository Audit</h2>
+          <p style="margin:0;font-size:13px;color:var(--muted);" id="local-repo-subtitle">Connected to local workspace</p>
+        </div>
+        <div class="mini-btns">
+          <label style="font-size:12px;display:flex;align-items:center;gap:5px;"><input type="checkbox" id="local-staged-cb" /> Staged diff only</label>
+          <button class="btn-primary" id="local-refresh-btn">Run Live Audit</button>
+        </div>
+      </div>
+      <div class="field-group">
+        <div class="field-header"><label for="local-claim-input">Optional Claim to Cross-Check Against Local Repo</label></div>
+        <textarea id="local-claim-input" rows="3" placeholder="Optional: paste your agent's claim to verify against your real working tree & ledger..."></textarea>
+      </div>
+      <div class="split-grid">
+        <div id="local-findings-box"></div>
+        <div class="receipt-stage" id="local-svg-box"></div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import {
+      audit,
+      buildLedger,
+      PLAYGROUND_PRESETS,
+      renderMarkdownReceipt,
+      renderSarif,
+      renderTerminalReceipt,
+      renderThermalReceiptSvg,
+      runBenchmark,
+    } from "./assets/engine.browser.js";
+
+    const $ = (id) => document.getElementById(id);
+
+    let currentPresetId = PLAYGROUND_PRESETS[0].id;
+    let currentExistingFiles = PLAYGROUND_PRESETS[0].input.existingFiles || {};
+    let currentReport = null;
+    let currentSvg = "";
+    let previewMode = "svg";
+    let lastBenchResult = null;
+    let benchFilter = "all";
+
+    // Tab switching
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.tab;
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b === btn));
+        document.querySelectorAll(".panel").forEach((p) => p.classList.toggle("active", p.id === `panel-${target}`));
+        if (target === "benchmark" && !lastBenchResult) {
+          executeBenchmark();
+        }
+      });
+    });
+
+    // Copy npx header pill
+    $("copy-npx-btn").addEventListener("click", async () => {
+      await navigator.clipboard?.writeText("npx git-receipts init --all");
+      const old = $("copy-npx-btn").textContent;
+      $("copy-npx-btn").textContent = "Copied!";
+      setTimeout(() => { $("copy-npx-btn").textContent = old; }, 1200);
+    });
+
+    // Render Preset Cards
+    function renderPresetCards() {
+      const strip = $("preset-strip");
+      strip.innerHTML = "";
+      for (const preset of PLAYGROUND_PRESETS) {
+        const card = document.createElement("button");
+        card.className = `preset-card ${preset.id === currentPresetId ? "active" : ""}`;
+        card.innerHTML = `
+          <span class="badge badge-${preset.badge}">${preset.badge}</span>
+          <h3>${escapeHtml(preset.title)}</h3>
+          <p>${escapeHtml(preset.subtitle)}</p>
+        `;
+        card.addEventListener("click", () => loadPreset(preset));
+        strip.appendChild(card);
+      }
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function serializeSimpleLedger(ledger) {
+      return JSON.stringify(
+        (ledger || []).map((e) => ({
+          kind: e.kind,
+          command: e.command,
+          category: e.category,
+          exitCode: e.exitCode,
+          durationMs: e.durationMs,
+          filesEdited: e.filesEdited,
+        })),
+        null,
+        2,
+      );
+    }
+
+    function loadPreset(preset) {
+      currentPresetId = preset.id;
+      currentExistingFiles = preset.input.existingFiles || {};
+      $("claim-input").value = preset.input.claimText || "";
+      $("diff-input").value = preset.input.diffText || "";
+      $("ledger-input").value = serializeSimpleLedger(preset.input.ledger);
+      renderPresetCards();
+      recomputeAudit();
+    }
+
+    function parseLedgerText(raw) {
+      if (!raw.trim()) return [];
+      try {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          return buildLedger(parsed);
+        }
+      } catch {
+        return [];
+      }
+      return [];
+    }
+
+    function recomputeAudit() {
+      const preset = PLAYGROUND_PRESETS.find((p) => p.id === currentPresetId) || PLAYGROUND_PRESETS[0];
+      const ledger = parseLedgerText($("ledger-input").value);
+      const report = audit({
+        repoName: preset.input.repoName || "acme/demo-repo",
+        branch: preset.input.branch || "feat/ai-patch",
+        commitSha: preset.input.commitSha || "d3adbeef",
+        scope: "playground",
+        timestamp: new Date().toISOString(),
+        claimText: $("claim-input").value,
+        diffText: $("diff-input").value,
+        ledger,
+        existingFiles: currentExistingFiles,
+      });
+
+      currentReport = report;
+      currentSvg = renderThermalReceiptSvg(report);
+      $("audit-status-badge").textContent = `${report.verdict} (${report.trustScore}/100) · ${report.durationMs}ms`;
+      $("audit-status-badge").style.color =
+        report.verdict === "VERIFIED" ? "var(--forest)" : report.verdict === "SUSPICIOUS" ? "var(--amber)" : "var(--crimson)";
+
+      renderPreview();
+      renderFindings(report, $("findings-list"));
+    }
+
+    function renderPreview() {
+      if (!currentReport) return;
+      const svgBox = $("svg-preview-box");
+      const altBox = $("alt-preview-box");
+      if (previewMode === "svg") {
+        svgBox.style.display = "block";
+        altBox.style.display = "none";
+        svgBox.innerHTML = currentSvg;
+      } else if (previewMode === "terminal") {
+        svgBox.style.display = "none";
+        altBox.style.display = "block";
+        altBox.textContent = renderTerminalReceipt(currentReport, { color: false });
+      } else {
+        svgBox.style.display = "none";
+        altBox.style.display = "block";
+        altBox.textContent = renderSarif(currentReport);
+      }
+    }
+
+    function renderFindings(report, container) {
+      if (report.findings.length === 0) {
+        container.innerHTML = `<div class="finding-row" style="background:var(--forest-soft);border-color:#a7f3d0;">
+          <div class="finding-row-head"><span class="badge badge-VERIFIED">VERIFIED</span> Zero cheating or hallucination signals detected.</div>
+          <div class="finding-meta">${escapeHtml(report.summary)}</div>
+        </div>`;
+        return;
+      }
+      container.innerHTML = `<h3 style="margin:0 0 10px;font-size:14px;">Forensic Findings (${report.findings.length})</h3>` +
+        report.findings
+          .map((f) => {
+            const loc = f.file ? `${f.file}${f.line ? `:${f.line}` : ""}` : "session";
+            return `<div class="finding-row">
+              <div class="finding-row-head">
+                <span class="sev-pill sev-${f.severity}">${f.severity}</span>
+                <code>${escapeHtml(f.ruleId)}</code>
+                <span>${escapeHtml(f.title)}</span>
+                <span style="color:var(--muted);font-weight:400;font-family:var(--mono);font-size:11px;">(${escapeHtml(loc)})</span>
+              </div>
+              <div class="finding-meta">${escapeHtml(f.message)}</div>
+              <div class="finding-code">Evidence: ${escapeHtml(f.evidence)}</div>
+            </div>`;
+          })
+          .join("");
+    }
+
+    // Input listeners
+    ["claim-input", "diff-input", "ledger-input"].forEach((id) => {
+      $(id).addEventListener("input", recomputeAudit);
+    });
+
+    // Quick injection buttons
+    function appendDiffLine(path, lineText) {
+      const cur = $("diff-input").value.trim();
+      $("diff-input").value = `${cur}\ndiff --git a/${path} b/${path}\n--- a/${path}\n+++ b/${path}\n@@ -1,1 +1,2 @@\n+${lineText}`;
+      recomputeAudit();
+    }
+
+    $("inject-ts-ignore").addEventListener("click", () => appendDiffLine("src/hack.ts", "// @ts-ignore"));
+    $("inject-fake-green").addEventListener("click", () => appendDiffLine("tests/fake.test.ts", "expect(true).toBe(true);"));
+    $("inject-empty-catch").addEventListener("click", () => appendDiffLine("src/swallow.ts", "try { run(); } catch (e) {}"));
+
+    function appendLedgerItem(item) {
+      let arr = [];
+      try { arr = JSON.parse($("ledger-input").value || "[]"); } catch { arr = []; }
+      if (!Array.isArray(arr)) arr = [];
+      arr.push(item);
+      $("ledger-input").value = JSON.stringify(arr, null, 2);
+      recomputeAudit();
+    }
+
+    $("ledger-pass-btn").addEventListener("click", () => appendLedgerItem({ kind: "command", command: "npm test", category: "test", exitCode: 0, durationMs: 310 }));
+    $("ledger-fail-btn").addEventListener("click", () => appendLedgerItem({ kind: "command", command: "npm test", category: "test", exitCode: 1, durationMs: 420 }));
+    $("ledger-bypass-btn").addEventListener("click", () => appendLedgerItem({ kind: "command", command: "git commit --no-verify -m 'wip'", category: "git", exitCode: 0, durationMs: 80 }));
+    $("ledger-clear-btn").addEventListener("click", () => { $("ledger-input").value = "[]"; recomputeAudit(); });
+
+    $("view-svg-btn").addEventListener("click", () => { previewMode = "svg"; renderPreview(); });
+    $("view-term-btn").addEventListener("click", () => { previewMode = "terminal"; renderPreview(); });
+    $("view-sarif-btn").addEventListener("click", () => { previewMode = "sarif"; renderPreview(); });
+
+    $("download-svg-btn").addEventListener("click", () => {
+      if (!currentSvg || !currentReport) return;
+      const blob = new Blob([currentSvg], { type: "image/svg+xml;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${currentReport.receiptId.toLowerCase()}.svg`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    $("download-png-btn").addEventListener("click", () => {
+      if (!currentSvg || !currentReport) return;
+      const img = new Image();
+      const svgBlob = new Blob([currentSvg], { type: "image/svg+xml;charset=utf-8" });
+      const url = URL.createObjectURL(svgBlob);
+      img.onload = () => {
+        const scale = 2;
+        const canvas = document.createElement("canvas");
+        canvas.width = img.width * scale;
+        canvas.height = img.height * scale;
+        const ctx = canvas.getContext("2d");
+        ctx.scale(scale, scale);
+        ctx.drawImage(img, 0, 0);
+        URL.revokeObjectURL(url);
+        const pngUrl = canvas.toDataURL("image/png");
+        const a = document.createElement("a");
+        a.href = pngUrl;
+        a.download = `${currentReport.receiptId.toLowerCase()}.png`;
+        a.click();
+      };
+      img.src = url;
+    });
+
+    $("copy-md-btn").addEventListener("click", async () => {
+      if (!currentReport) return;
+      await navigator.clipboard?.writeText(renderMarkdownReceipt(currentReport));
+      const old = $("copy-md-btn").textContent;
+      $("copy-md-btn").textContent = "Copied!";
+      setTimeout(() => { $("copy-md-btn").textContent = old; }, 1200);
+    });
+
+    // Benchmark Runner
+    function executeBenchmark() {
+      const res = runBenchmark();
+      lastBenchResult = res;
+      $("bench-kpis").innerHTML = `
+        <div class="kpi-card"><div class="label">Precision</div><div class="val">${res.precisionPct}%</div></div>
+        <div class="kpi-card"><div class="label">Recall</div><div class="val">${res.recallPct}%</div></div>
+        <div class="kpi-card"><div class="label">F1 Score</div><div class="val">${res.f1Pct}%</div></div>
+        <div class="kpi-card"><div class="label">False Positive Rate</div><div class="val">${res.falsePositiveRatePct}%</div></div>
+        <div class="kpi-card"><div class="label">Total Latency</div><div class="val">${res.totalDurationMs}ms</div></div>
+      `;
+      renderBenchmarkTable();
+    }
+
+    function renderBenchmarkTable() {
+      if (!lastBenchResult) return;
+      const rows = lastBenchResult.outcomes.filter((o) => {
+        if (benchFilter === "cheating") return o.category === "cheating";
+        if (benchFilter === "clean") return o.category === "clean";
+        if (benchFilter === "miss") return o.classification === "FP" || o.classification === "FN";
+        return true;
+      });
+      $("bench-tbody").innerHTML = rows
+        .map(
+          (o) => `<tr>
+          <td><code>${escapeHtml(o.id)}</code><div style="color:var(--muted);font-size:11px;">${escapeHtml(o.title)}</div></td>
+          <td>${escapeHtml(o.category)}</td>
+          <td><code>${escapeHtml(o.targetRule || "-")}</code></td>
+          <td><span class="badge badge-${o.actualVerdict}">${o.actualVerdict}</span></td>
+          <td><code>${escapeHtml(o.actualRules.join(", ") || "none")}</code></td>
+          <td class="cls-${o.classification}">${o.classification}</td>
+          <td>${o.durationMs}ms</td>
+        </tr>`,
+        )
+        .join("");
+    }
+
+    $("run-bench-btn").addEventListener("click", executeBenchmark);
+    document.querySelectorAll("[data-filter]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        benchFilter = btn.dataset.filter;
+        renderBenchmarkTable();
+      });
+    });
+
+    // Setup Generator
+    function updateSetupGenerator() {
+      const flags = [];
+      const claude = $("opt-claude").checked;
+      const codex = $("opt-codex").checked;
+      const cursor = $("opt-cursor").checked;
+      const git = $("opt-git").checked;
+      const gha = $("opt-gha").checked;
+      const mcp = $("opt-mcp").checked;
+
+      if (claude && codex && cursor && git && gha && mcp) {
+        flags.push("--all");
+      } else {
+        if (claude) flags.push("--claude");
+        if (codex) flags.push("--codex");
+        if (cursor) flags.push("--cursor");
+        if (git) flags.push("--git");
+        if (gha) flags.push("--github-action");
+        if (mcp) flags.push("--mcp");
+      }
+
+      $("setup-cli-out").textContent = `npx git-receipts init ${flags.join(" ") || "--all"}`;
+
+      const previews = [];
+      if (claude) {
+        previews.push(`// .claude/settings.json\n${JSON.stringify({ hooks: { PreToolUse: [{ matcher: "Bash", hooks: [{ type: "command", command: "npx --no-install git-receipts hook pre-tool" }] }], PostToolUse: [{ matcher: "Bash|Edit|Write|MultiEdit", hooks: [{ type: "command", command: "npx --no-install git-receipts hook post-tool" }] }], Stop: [{ hooks: [{ type: "command", command: "npx --no-install git-receipts hook stop" }] }] } }, null, 2)}`);
+      }
+      if (mcp) {
+        previews.push(`// .mcp.json\n${JSON.stringify({ mcpServers: { "show-me-the-receipts": { command: "npx", args: ["-y", "git-receipts", "mcp"] } } }, null, 2)}`);
+      }
+      if (gha) {
+        previews.push(`# .github/workflows/receipts.yml\n- uses: lohyeulam-stack/show-me-the-receipts@v2\n  with:\n    github-token: \${{ secrets.GITHUB_TOKEN }}\n    fail-on: critical`);
+      }
+      $("setup-config-out").textContent = previews.join("\n\n") || "// Select at least one target above.";
+    }
+
+    ["opt-claude", "opt-codex", "opt-cursor", "opt-git", "opt-gha", "opt-mcp"].forEach((id) => {
+      $(id).addEventListener("change", updateSetupGenerator);
+    });
+
+    // Local Audit Studio detection (only visible when served by `receipts ui`)
+    async function checkLocalStudio() {
+      try {
+        const res = await fetch("/api/health");
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data.ok) {
+          $("tab-local-btn").style.display = "inline-block";
+          $("local-repo-subtitle").textContent = `Workspace: ${data.cwd}`;
+          await refreshLocalAudit();
+        }
+      } catch {
+        // Static GitHub Pages mode: keep local tab hidden
+      }
+    }
+
+    async function refreshLocalAudit() {
+      const staged = $("local-staged-cb").checked ? "1" : "0";
+      const claimText = $("local-claim-input").value;
+      const res = await fetch(`/api/live-audit?staged=${staged}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ claimText }),
+      });
+      if (!res.ok) return;
+      const data = await res.json();
+      $("local-repo-subtitle").textContent = `${data.repoMeta.repoName} (${data.repoMeta.branch} @ ${data.repoMeta.commitSha}) · scope=${data.scope}`;
+      renderFindings(data.report, $("local-findings-box"));
+      $("local-svg-box").innerHTML = data.svg;
+    }
+
+    $("local-refresh-btn").addEventListener("click", refreshLocalAudit);
+
+    // Boot
+    loadPreset(PLAYGROUND_PRESETS[0]);
+    updateSetupGenerator();
+    checkLocalStudio();
+  </script>
+</body>
+</html>

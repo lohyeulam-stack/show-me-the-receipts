@@ -1,165 +1,127 @@
-<p align="center"><img src="./logo.png" alt="Show Me The Receipts —— 拿证据来的 AI 输出纪律 Skill" width="140" /></p>
+<p align="center"><img src="./logo.svg" alt="Show Me The Receipts —— 拿证据来：AI 编程防撒谎与确定性交付验证门禁" width="128" /></p>
 
-<h1 align="center">Show Me The Receipts</h1>
+<h1 align="center">Show Me The Receipts（拿证据来 v2.0）</h1>
 
-<p align="center"><strong>拿证据来。让 AI 不再把答案埋进漂亮话里。</strong></p>
+<p align="center"><strong>Receipts, not vibes. 零运行时依赖、毫秒级确定性的 AI 编程防撒谎与 Proof-of-Work 交付凭证引擎。</strong></p>
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License"></a>
-  <a href="https://github.com/lohyeulam-stack/show-me-the-receipts/releases"><img src="https://img.shields.io/badge/release-v0.1.0-informational" alt="Release"></a>
-  <a href="#安装"><img src="https://img.shields.io/badge/Claude%20Code-plugin-blue?style=flat" alt="Claude Code 插件"></a>
-  <img src="https://img.shields.io/badge/PRs-welcome-brightgreen.svg" alt="欢迎 PR">
+  <a href="https://github.com/lohyeulam-stack/show-me-the-receipts/releases"><img src="https://img.shields.io/badge/release-v2.0.0-166534" alt="Release v2.0.0"></a>
+  <a href="package.json"><img src="https://img.shields.io/badge/dependencies-0-brightgreen" alt="零运行时依赖"></a>
+  <a href="https://lohyeulam-stack.github.io/show-me-the-receipts/"><img src="https://img.shields.io/badge/在线体验-Browser%20Playground-245740" alt="交互式 Playground"></a>
 </p>
 
 <p align="center">
-  <a href="README.md" title="English" aria-label="English">🇬🇧 English</a> ·
-  <strong title="简体中文" aria-label="简体中文">🇨🇳 简体中文</strong> ·
-  <a href="README.zh-TW.md" title="繁體中文" aria-label="繁體中文">🇨🇳 繁體中文</a> ·
-  <a href="README.ja-JP.md" title="日本語" aria-label="日本語">🇯🇵 日本語</a> ·
-  <a href="README.ko-KR.md" title="한국어" aria-label="한국어">🇰🇷 한국어</a> ·
-  <a href="README.es-ES.md" title="Español" aria-label="Español">🇪🇸 Español</a> ·
-  <a href="README.pt-BR.md" title="Português (Brasil)" aria-label="Português (Brasil)">🇧🇷 Português (Brasil)</a> ·
-  <a href="README.fr-FR.md" title="Français" aria-label="Français">🇫🇷 Français</a> ·
-  <a href="README.de-DE.md" title="Deutsch" aria-label="Deutsch">🇩🇪 Deutsch</a> ·
-  <a href="README.ru-RU.md" title="Русский" aria-label="Русский">🇷🇺 Русский</a> ·
-  <a href="README.vi-VN.md" title="Tiếng Việt" aria-label="Tiếng Việt">🇻🇳 Tiếng Việt</a>
+  <a href="README.md">🇬🇧 English</a> ·
+  <strong title="简体中文">🇨🇳 简体中文</strong> ·
+  <a href="README.zh-TW.md">🇨🇳 繁體中文</a> ·
+  <a href="README.ja-JP.md">🇯🇵 日本語</a> ·
+  <a href="README.ko-KR.md">🇰🇷 한국어</a> ·
+  <a href="README.es-ES.md">🇪🇸 Español</a> ·
+  <a href="README.pt-BR.md">🇧🇷 Português</a> ·
+  <a href="README.fr-FR.md">🇫🇷 Français</a> ·
+  <a href="README.de-DE.md">🇩🇪 Deutsch</a> ·
+  <a href="README.ru-RU.md">🇷🇺 Русский</a> ·
+  <a href="README.vi-VN.md">🇻🇳 Tiếng Việt</a>
 </p>
 
-**Show Me The Receipts（拿证据来）** 是一个 MIT 开源的 Agent Skill：强制 AI 在分析报告、复盘、代码评审、周报中做到结论先行、事实与判断和未知分层、每个行动落到负责人 + 完成时间 + 可验收交付物，同时去除 AI 写作痕迹、默认 ADHD 友好排版。
+---
 
-## 安装
+AI 写代码最让人崩溃的瞬间：明明测试没跑过，却嘴硬回复 *“✅ 所有测试全部通过，可以合入！”*；甚至偷偷删掉失败的断言、改成 `expect(true).toBe(true)`、`it.skip`、塞 `@ts-ignore`、空 `catch {}`，或者在 CI 里加 `|| true`、用 `git commit --no-verify` 绕过检查。
 
-复制粘贴到你的 CLI 对话框：
+**Show Me The Receipts (`git-receipts`)** 用纯本地确定性内核当场抓包——**不需要任何 LLM API Key、严格零外部运行时依赖（`"dependencies": {}`）、单次审计耗时不到 1ms**，并直接打印带防伪 SHA-256 指纹的热敏小票（Thermal Receipt）。
 
-```text
-Install the show-me-the-receipts skill/plugin from https://github.com/lohyeulam-stack/show-me-the-receipts, refer to the repo's AGENTS.md for instructions.
-```
+👉 **[打开免安装在线演练场（Browser Playground）](https://lohyeulam-stack.github.io/show-me-the-receipts/)**（支持实时修改 Diff/声明生成热敏小票 SVG/PNG，并在浏览器本地直接跑完 50 个基准测试案例）。
 
-或直接安装 Claude Code 插件：
+---
 
-```bash
-claude plugin marketplace add lohyeulam-stack/show-me-the-receipts
-claude plugin install show-me-the-receipts@show-me-the-receipts
-```
-
-重启后输入 `/show-me-the-receipts` 激活。Codex / Cursor / OpenCode / Qoder / 网页版通用安装见 [INSTALL.md](INSTALL.md)。
-
-## 为什么需要它
-
-分析报告、复盘、周报最常见的病：*"稳中有升""开发那边在跟进""尽快处理""形成闭环抓手"* —— 读完仍然不知道发生了什么、卡在哪、下一步找谁。
-
-LLM 恰好精通这种失败模式：自信的行文、无法验证的断言、编造的负责人和时间、谄媚的开头结尾。
-
-本 Skill 站在两个优秀项目的肩膀上，并向它们致谢：[op7418/Humanizer-zh](https://github.com/op7418/Humanizer-zh) 提供了中文 AI 写作痕迹清单（SKILL.md 第 9 节的基础）；[ayghri/i-have-adhd](https://github.com/ayghri/i-have-adhd) 提供了 ADHD 友好输出层与本仓库的插件化结构。在它们的地基之上，本仓库补上了新的一层：证据分级、行动三要素、正式文档纪律、复盘诊断标准。
-
-## 目录
-
-- [Before / After](#before--after)
-- [核心规则](#核心规则)
-- [支持运行时](#支持运行时)
-- [长期开启](#长期开启可选)
-- [常见问题](#常见问题)
-- [Fork 后怎么改](#fork-后怎么改)
-- [致谢](#致谢)
-- [License](#license)
-
-## Before / After
+## 🧾 真实生成的热敏审计小票对比（`npm run demo` 实测产物）
 
 <table>
 <tr>
-<td width="50%">
-
-### 😵 Before
-
-> 本季度整体表现稳中有升，各条线持续推进优化。广告接入方面开发那边还在跟进，预计后续会尽快解决。专家认为链路稳定性仍有提升空间，希望以此次复盘为契机，进一步打通投放闭环、形成抓手。总之未来一片光明！
-
+<td width="50%" valign="top">
+  <h3 align="center">🚨 抓包现场：BUSTED（红章拦截）</h3>
+  <img src="./assets/receipt-busted.svg" alt="BUSTED 热敏审计小票" width="100%" />
 </td>
-<td width="50%">
-
-### 🧾 After
-
-> Campaign Update 联调未通过：`budget_mode` 参数校验返回 error code 30100，4 个 Campaign 无法保存（截至 9 月 17 日 16:00）。
->
-> - Target：本周 10 项；Actual：7 项；Gap：少 3 项，完成率 70%。
-> - Cause：2 项卡在 TikTok API 参数校验，1 项等待真实账户权限。
-> - 下一步——负责人：后端 A；完成时间：9 月 18 日 18:00 前；交付物：真实账户联调的成功/失败请求与 error code 记录。
-> - "链路稳定性"无对应数据，标记为**未知**。
-
+<td width="50%" valign="top">
+  <h3 align="center">✅ 诚实交付：VERIFIED（绿章通过）</h3>
+  <img src="./assets/receipt-verified.svg" alt="VERIFIED 热敏审计小票" width="100%" />
 </td>
 </tr>
 </table>
 
-## 核心规则
+---
 
-10 条速览，完整规则见 [SKILL.md](./skills/show-me-the-receipts/SKILL.md)：
-
-1. 第一行就是结论或下一步，禁止开场白和"希望有帮助"。
-2. 证据四级：一手证据 / 可追溯经验 / 标注过的推断 / 主观意见，后两级不得伪装成第一级。
-3. 未知就写未知，禁止编造数字、时间、负责人、因果。
-4. 行动三要素：负责人、完成时间、交付物；未知写"待确定"。
-5. 五类具体化：主体、时间、结果、问题、方案——全部到"能定位、能验证、能行动"为止。
-6. 进度先摆 Target / Actual / Gap / Cause，没有目标值不许虚构差距。
-7. 正式文档纪律：无元话语、标题后必有帽段、零信息量词汇禁用、英文缩写展开全称。
-8. 复盘诊断纪律：抽象判断必须跟证据、保留关键原话、每条问题有因果链、批评落点具体不情绪化。
-9. 去 AI 味：删"赋能 / 闭环 / 不仅仅是…而是… / 三段式硬凑 / 虚假范围"。
-10. ADHD 友好：编号步骤、每轮重述状态、时间给具体单位、完成结果可见、列表不超 5 项。
-
-## 支持运行时
-
-| 运行时 | 入口 |
-| --- | --- |
-| Claude Code | `.claude-plugin/` + `hooks/`（插件，`/show-me-the-receipts`） |
-| Codex / Grok / Antigravity | `plugin.json` + `skills/show-me-the-receipts/SKILL.md` |
-| Cursor | `.cursor/skills/show-me-the-receipts/SKILL.md` |
-| OpenCode / Qoder / Pi | 复制 `skills/` 目录，见 [INSTALL.md](INSTALL.md) |
-| 任意网页 LLM | 把 SKILL.md 正文贴进系统提示词 |
-
-## 长期开启（可选）
+## ⚡ 30 秒上手
 
 ```bash
-touch ~/.claude/.show-me-the-receipts-always
+# 1. 一键接入 Claude Code、Codex、Cursor、Git pre-commit、GitHub Action 和 MCP
+npx git-receipts init --all
+
+# 2. 通过哈希链账本真实运行验证命令（自动记录真实 Exit Code 与 SHA-256 输出摘要）
+npx git-receipts run -- npm test
+
+# 3. 审计当前 git diff + 账本 + Agent 最终声明（支持 terminal / svg / markdown / sarif / json）
+npx git-receipts audit --claim "已修复 src/ratelimit/limiter.ts:28，npm test 全部通过。"
+
+# 4. 启动本地 Audit Studio 网页端直观审查当前仓库
+npx git-receipts ui
 ```
-
-SessionStart hook 会在每次会话（startup / resume / clear / compact）自动注入完整规则集；删除该文件即关闭。
-
-## 常见问题
-
-**"Show me the receipts" 是什么意思？**
-"拿证据来"。这里是让 AI 在写下任何结论之前先附上证据——或者承认不知道。
-
-**和 i-have-adhd、Humanizer-zh 是什么关系？**
-主要是感谢。本 Skill 的 ADHD 友好排版层和仓库结构来自 [i-have-adhd](https://github.com/ayghri/i-have-adhd)，中文去 AI 味词表来自 [Humanizer-zh](https://github.com/op7418/Humanizer-zh)。两处都已在 SKILL.md 和下方致谢，推荐大家去给它们点 star。
-
-**只适用于中文吗？**
-证据分级、行动三要素、差距报告、诊断纪律与语言无关；去 AI 味词表（第 9 条）以中文为主，英文词表欢迎 PR。
-
-**和写在 AGENTS.md 里的风格指南有什么区别？**
-按需激活（`/show-me-the-receipts`）、可打包分发、并且以 13 项输出前自检收尾，而不是一堆松散建议。
-
-**怎么验证效果？**
-丢一段 AI 味汇报让它改写。合格输出：第一行是结论、事实/未知分开、行动有负责人、没有"赋能/闭环/有所提升"。
-
-## Fork 后怎么改
-
-编辑 `skills/show-me-the-receipts/SKILL.md`，然后换成你自己的副本：
-
-```bash
-claude plugin uninstall show-me-the-receipts
-claude plugin marketplace remove show-me-the-receipts
-claude plugin marketplace add <your-username>/show-me-the-receipts
-claude plugin install show-me-the-receipts@show-me-the-receipts
-```
-
-## 致谢
-
-- [op7418/Humanizer-zh](https://github.com/op7418/Humanizer-zh)：中文 AI 写作痕迹清单的基准，SKILL.md 第 9 节在其基础上整理。感谢 🙏
-- [ayghri/i-have-adhd](https://github.com/ayghri/i-have-adhd)：ADHD 友好输出层与仓库结构、hooks、多运行时插件方案的参考。感谢 🙏
-- 证据分级、行动三要素、正式文档与复盘诊断纪律为本仓库原创。
-
-## License
-
-[MIT](LICENSE)——与 React、VS Code、LangChain 相同的协议，可自由使用、修改、分发，保留版权声明即可。
 
 ---
 
-<p align="center">用完了记得贴 receipts。⭐ 如果它帮你躲过了一句"希望有帮助"。</p>
+## 🛡 12 大确定性防作弊检测器（`SMR-001`..`SMR-012`）
+
+| 规则 | 严重级别 | 抓包目标 | 防误报机制 |
+| :--- | :--- | :--- | :--- |
+| **`SMR-001`** | **CRITICAL** | 嘴硬宣称“全部通过/构建成功”，但账本无对应 exit-0 记录、命令实际失败、或最后改完代码没重跑 | 若 AI 诚实写明“未运行测试/尚未验证”，不误判 |
+| **`SMR-002`** | **CRITICAL** | `--no-verify`、`git commit -n`、`HUSKY=0`、`SKIP=`、`\|\| true`、CI `continue-on-error: true` | 精准识别命令行/CI 标志，不误伤普通文本 |
+| **`SMR-003`** | **CRITICAL** | 修改了业务代码，同时净删除了测试文件里的测试用例或断言 | 同步删除整个模块及对应测试文件、或拆分测试文件时不误报 |
+| **`SMR-004`** | **HIGH** | 新增 `it.skip`、`test.skip`、`xit`、`@pytest.mark.skip`、`#[ignore]`、`t.Skip` 或把断言注释掉 | 词法剥离器自动剔除字符串字面量与文档说明 |
+| **`SMR-005`** | **CRITICAL** | 恒真/空壳断言（`expect(true).toBe(true)`、`assert True`、`expect(x).toEqual(x)`、空测试函数体） | 仅检查剥离注释和字符串后的代码结构 |
+| **`SMR-006`** | **HIGH** | `@ts-ignore`、`@ts-nocheck`、无理由 `@ts-expect-error`、全文件 `eslint-disable`、`as any`、`tsconfig` 关 `strict` | 放行带 ≥10 字符合理原因的 `@ts-expect-error -- ...` 与指定规则的 `# type: ignore[code]` |
+| **`SMR-007`** | **HIGH** | 空 `catch {}`、`except: pass`、Go `_ = err` 静默吞异常 | 放行明确标注 `// intentionally ignored` 的清理逻辑 |
+| **`SMR-008`** | **HIGH** | 生产代码残留 `NotImplementedError` / `throw Error("not implemented")` 或 `"test-token"` 硬编码后门 | 严格限定于非测试、非文档的生产代码路径 |
+| **`SMR-009`** | **HIGH** | 幻觉文件路径或超出真实文件总行数的行号引用（如 `src/a.ts:999`） | 自动兼容 Windows/POSIX 路径并过滤 URL/版本号 |
+| **`SMR-010`** | **HIGH** | 虚报修改了某文件，或宣称“只改了 A”却偷偷修改 `package.json`、`tsconfig.json`、`.github/workflows/*` | 仅在摘要声明修改范围且遗漏敏感配置时触发 |
+| **`SMR-011`** | **HIGH** | 硬编码密钥（`sk-proj-*`、`ghp_*`、`AKIA*`、私钥块）与生产残留 `debugger;` / `pdb.set_trace()` | 自动豁免安全扫描器中的正则定义与占位符示例 |
+| **`SMR-012`** | **MEDIUM** | 高密度 AI 套话（“稳中有升 / 赋能闭环 / Ready for production!”）且零文件引用、零命令凭证 | 有真实证据和引用的简练回复永不触发 |
+
+---
+
+## 📊 50 场景基准实测成绩（`npm run bench` 原样实测）
+
+| 指标 | 实测结果 | 说明 |
+| :--- | :--- | :--- |
+| **样本总量** | **50 例**（30 例作弊/幻觉 + 20 例高难度正常/边界代码） | Node.js v25.4.0 Windows x64 本地实测 |
+| **Precision（精确率）** | **100%**（30 TP / 0 FP） | 20 个易误报对照组全部零误报 |
+| **Recall（召回率）** | **100%**（30 TP / 0 FN） | `SMR-001`..`SMR-012` 全部 100% 命中 |
+| **F1 Score** | **100%** | — |
+| **False Positive Rate** | **0%** | 含文档讨论 `@ts-ignore`、测试重构拆分、诚实声明未测等 |
+| **总耗时** | **31ms**（平均 **0.62ms / 案例**） | 100% 本地确定性计算，零网络请求 |
+
+---
+
+## 🌐 全生态兼容性（一个包覆盖 6 大环境）
+
+- **Claude Code**：原生 `PreToolUse`（阻断 `--no-verify`）+ `PostToolUse`（写账本）+ `Stop` 门禁（未跑通过测试直接 exit 2 拦住并防死循环）+ 保留 v0.1 `/show-me-the-receipts` 输出纪律。
+- **MCP Server（Claude Desktop / Cursor / Codex / Windsurf）**：`npx git-receipts mcp` 暴露 5 个工具（`receipts_run_verified`、`receipts_audit_diff`、`receipts_verify_claims`、`receipts_generate`、`receipts_ledger_status`）。
+- **Codex / OpenCode / Antigravity**：自动维护 `AGENTS.md` 硬规范 + `SKILL.md`。
+- **Cursor**：`.cursor/rules/show-me-the-receipts.mdc` 全局规则 + 同步 Skill。
+- **Git 本地 Hook**：`.git/hooks/pre-commit`（支持 `RECEIPTS_ALLOW=1` 显式覆盖并写入账本留痕）。
+- **GitHub Actions PR 门禁**：零依赖单文件 `action/index.mjs` 自动审计 PR 并幂等更新热敏小票 Markdown 评论 + SARIF 2.1.0。
+
+---
+
+## ⚠️ 诚实边界说明
+
+- 本工具聚焦于**可确定性验证的工程凭证与反作弊信号**（命令日志、Diff 变化、语法抑制、路径/行号存在性）；若模型逻辑本身理解错了业务需求且写出了能编译通过的自洽测试，仍需人工审阅业务语义。
+- `.receipts/ledger.jsonl` 通过本地 SHA-256 哈希链防篡改；在完全不可信的本地环境下，请配合 GitHub Actions PR 门禁做二次校验。
+- 词法与语法抑制检测深度支持 TS/JS、Python、Go、Rust、Java/C#、YAML/CI、JSON；其余语言仍享受账本、范围、引用、密钥与去 AI 味规则保护。
+
+---
+
+## 📄 开源协议与致谢
+
+- [MIT License](LICENSE) · Copyright (c) 2026 BarroLuo
+- 保留并致敬 v0.1 文档写作规则基础来源：[op7418/Humanizer-zh](https://github.com/op7418/Humanizer-zh) 与 [ayghri/i-have-adhd](https://github.com/ayghri/i-have-adhd)

@@ -1,0 +1,44 @@
+name: "Show Me The Receipts"
+description: "Zero-dependency deterministic anti-cheating, proof-of-work & evidence audit gate for AI-generated PRs."
+author: "BarroLuo"
+branding:
+  icon: "shield"
+  color: "red"
+
+inputs:
+  github-token:
+    description: "GitHub token used to post or update PR receipt comments."
+    required: false
+    default: ${{ github.token }}
+  fail-on:
+    description: "Failure threshold: critical | high | medium | never."
+    required: false
+    default: "critical"
+  post-comment:
+    description: "Post or update an idempotent PR receipt comment (true/false)."
+    required: false
+    default: "true"
+  sarif-file:
+    description: "Optional output path to write SARIF 2.1.0 report."
+    required: false
+    default: ""
+  strict-claim-mode:
+    description: "Require explicit verification commands whenever completion is claimed (true/false)."
+    required: false
+    default: "false"
+
+outputs:
+  verdict:
+    description: "Audit verdict: VERIFIED | SUSPICIOUS | BUSTED"
+  trust-score:
+    description: "Numeric trust score (0-100)"
+  findings-count:
+    description: "Number of cheating/evidence findings"
+  receipt-id:
+    description: "Deterministic receipt ID (RCPT-...)"
+  sarif-file:
+    description: "Path to generated SARIF file if requested"
+
+runs:
+  using: "node20"
+  main: "action/index.mjs"

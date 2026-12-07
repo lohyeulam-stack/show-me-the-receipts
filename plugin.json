@@ -1,4 +1,5 @@
 {
   "name": "show-me-the-receipts",
-  "description": "Receipts-first output discipline: conclusion first, fact/judgement/unknown separated, actions with owner + deadline + deliverable, no AI fluff, ADHD-friendly formatting."
+  "version": "2.0.0",
+  "description": "Receipts, not vibes. Zero-dependency deterministic anti-cheating & proof-of-work gate for AI coding agents (Claude Code, Codex, Cursor, OpenCode, MCP)."
 }

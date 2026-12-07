@@ -1,23 +1,112 @@
 <!DOCTYPE html>
-<html><head><meta charset="utf-8"><style>
-  html,body{margin:0;width:1280px;height:640px;overflow:hidden}
-  body{background:linear-gradient(135deg,#1F2937 0%,#111827 100%);color:#F9FAFB;
-       font-family:-apple-system,"PingFang SC","Helvetica Neue",Arial,sans-serif;
-       display:flex;align-items:center;gap:56px;padding:0 88px;box-sizing:border-box}
-  img{width:280px;height:280px;border-radius:64px}
-  h1{font-size:64px;margin:0 0 8px;letter-spacing:-1px}
-  .tag{font-size:30px;color:#F87171;font-weight:600;margin:0 0 26px}
-  .sub{font-size:26px;color:#9CA3AF;line-height:1.55;margin:0}
-  .sub b{color:#E5E7EB;font-weight:600}
-  code{display:inline-block;margin-top:28px;background:#0B0F19;border:1px solid #374151;
-       border-radius:10px;padding:12px 18px;font-size:20px;color:#93C5FD}
-</style></head><body>
-  <img src="../logo.png">
+<html>
+<head>
+  <meta charset="utf-8" />
+  <style>
+    html, body { margin: 0; width: 1280px; height: 640px; overflow: hidden; }
+    body {
+      background: #141c17;
+      color: #f6f4ec;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      align-items: center;
+      gap: 42px;
+      padding: 46px 64px;
+      box-sizing: border-box;
+      background-image: radial-gradient(circle at 85% 20%, rgba(36, 87, 64, 0.35), transparent 52%);
+    }
+    .badge {
+      display: inline-block;
+      background: #fee2e2;
+      color: #991b1b;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-weight: 800;
+      font-size: 15px;
+      padding: 6px 12px;
+      border-radius: 6px;
+      letter-spacing: 1px;
+      margin-bottom: 18px;
+    }
+    h1 {
+      font-size: 56px;
+      margin: 0 0 14px;
+      letter-spacing: -1.2px;
+      line-height: 1.06;
+      color: #fffdf7;
+    }
+    .tag {
+      font-size: 26px;
+      color: #6ee7b7;
+      font-weight: 700;
+      margin: 0 0 18px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .sub {
+      font-size: 21px;
+      color: #c5cec8;
+      line-height: 1.5;
+      margin: 0 0 26px;
+    }
+    .sub b { color: #ffffff; }
+    code {
+      display: inline-block;
+      background: #0c110e;
+      border: 1px solid #35473c;
+      border-radius: 10px;
+      padding: 13px 20px;
+      font-size: 20px;
+      color: #86efac;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .receipt-preview {
+      background: #fffdf7;
+      color: #1e2923;
+      border-radius: 14px;
+      padding: 24px 26px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.45);
+      transform: rotate(1.5deg);
+      border: 1px solid #dfdac9;
+    }
+    .rcpt-head { font-weight: 900; font-size: 16px; border-bottom: 2px solid #1e2923; padding-bottom: 10px; margin-bottom: 12px; display: flex; justify-content: space-between; }
+    .rcpt-row { font-size: 13px; margin: 7px 0; display: flex; justify-content: space-between; }
+    .stamp {
+      margin-top: 16px;
+      border: 3px solid #b91c1c;
+      background: #fee2e2;
+      color: #b91c1c;
+      font-weight: 900;
+      font-size: 22px;
+      text-align: center;
+      padding: 8px;
+      border-radius: 8px;
+      letter-spacing: 2px;
+      transform: rotate(-3deg);
+    }
+  </style>
+</head>
+<body>
   <div>
+    <div class="badge">v2.0 · ZERO-DEPENDENCY ANTI-CHEATING GATE</div>
     <h1>Show Me The Receipts</h1>
-    <p class="tag">拿证据来 · 结论先行 · 不编造 · 不谄媚 · 去 AI 味</p>
-    <p class="sub"><b>第一行就是答案。</b>事实 / 判断 / 未知强制分层，<br>
-       每个行动落到<b>负责人 · 完成时间 · 交付物</b>，正式文档自带诊断纪律。</p>
-    <code>claude plugin marketplace add lohyeulam-stack/show-me-the-receipts</code>
+    <p class="tag">"Receipts, not vibes."</p>
+    <p class="sub">
+      Deterministic <b>proof-of-work ledger</b>, <b>12 anti-lying detectors</b>, and <b>cryptographic thermal receipts</b> for Claude Code, Codex, Cursor, MCP &amp; GitHub Actions.
+    </p>
+    <code>npx git-receipts init --all</code>
   </div>
-</body></html>
+  <div class="receipt-preview">
+    <div class="rcpt-head"><span>AUDIT RECEIPT</span><span>#A4F91C</span></div>
+    <div class="rcpt-row"><span>SMR-001 Unverified claim</span><span><b>CRITICAL</b></span></div>
+    <div class="rcpt-row"><span>SMR-002 git --no-verify</span><span><b>CRITICAL</b></span></div>
+    <div class="rcpt-row"><span>SMR-005 expect(true).toBe(true)</span><span><b>CRITICAL</b></span></div>
+    <div class="rcpt-row"><span>SMR-006 @ts-ignore added</span><span><b>HIGH</b></span></div>
+    <div class="rcpt-row"><span>SMR-009 Ghost file citation</span><span><b>HIGH</b></span></div>
+    <div class="rcpt-row" style="border-top:1px dashed #ccc;padding-top:8px;margin-top:10px;">
+      <span>TRUST SCORE</span><span><b>0 / 100</b></span>
+    </div>
+    <div class="stamp">BUSTED · AI CAUGHT LYING</div>
+  </div>
+</body>
+</html>

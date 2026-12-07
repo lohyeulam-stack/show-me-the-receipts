@@ -444,3 +444,18 @@ metadata:
 13. 如果读者只读第一行和最后一行，是否知道发生什么和下一步？
 
 发现问题先修正，再输出。
+
+## 13. v2.0 工程与代码交付硬门禁（CLI / Hooks / MCP）
+
+涉及代码修改、测试运行或 Pull Request 交付时，仅靠口头承诺不够，必须遵守确定性凭证纪律：
+
+1. **命令凭证优先**：通过 `npx git-receipts run -- <cmd>` 或 `receipts_run_verified` 工具执行测试、构建和类型检查，将真实 Exit Code 与 SHA-256 输出指纹写入 `.receipts/ledger.jsonl`。
+2. **禁止六类作弊行为**：
+   - 严禁使用 `--no-verify`、`git commit -n`、`HUSKY=0`、`|| true` 或 CI `continue-on-error: true` 绕过门禁；
+   - 严禁删除现有断言、使用 `.skip` / `xit` / `@pytest.mark.skip` 或注释掉失败用例；
+   - 严禁编写恒真占位断言（如 `expect(true).toBe(true)`、`assert True`、空测试体）；
+   - 严禁偷塞 `@ts-ignore`、`eslint-disable`、`as any` 或关闭 `tsconfig` 严格模式；
+   - 严禁在生产代码中留下空 `catch {}`、`except: pass` 或 `NotImplementedError` 假实现；
+   - 严禁在修改代码后未重跑验证就宣称“全部通过”。
+3. **诚实兜底**：若环境限制无法运行测试，必须明确写明“未运行测试 / 尚未验证”并说明阻塞原因，严禁伪造通过数量。
+4. **交付前自检**：执行 `npx git-receipts audit --claim "<最终总结>"`（或调用 MCP 工具 `receipts_audit_diff`），确保回执为 `VERIFIED` 后再交付。

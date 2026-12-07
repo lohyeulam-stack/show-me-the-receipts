@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 680" width="640" height="680" role="img" aria-label="Show Me The Receipts Audit VERIFIED">
+  <defs>
+    <filter id="paperShadow" x="-5%" y="-3%" width="110%" height="108%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#0F1713" flood-opacity="0.16"/>
+    </filter>
+    <style>
+      text { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+    </style>
+  </defs>
+
+  <rect width="640" height="680" fill="#EAE7DC" rx="16"/>
+
+  <g filter="url(#paperShadow)">
+    <path d="M 24 30 L 32 20 L 40 30 L 48 20 L 56 30 L 64 20 L 72 30 L 80 20 L 88 30 L 96 20 L 104 30 L 112 20 L 120 30 L 128 20 L 136 30 L 144 20 L 152 30 L 160 20 L 168 30 L 176 20 L 184 30 L 192 20 L 200 30 L 208 20 L 216 30 L 224 20 L 232 30 L 240 20 L 248 30 L 256 20 L 264 30 L 272 20 L 280 30 L 288 20 L 296 30 L 304 20 L 312 30 L 320 20 L 328 30 L 336 20 L 344 30 L 352 20 L 360 30 L 368 20 L 376 30 L 384 20 L 392 30 L 400 20 L 408 30 L 416 20 L 424 30 L 432 20 L 440 30 L 448 20 L 456 30 L 464 20 L 472 30 L 480 20 L 488 30 L 496 20 L 504 30 L 512 20 L 520 30 L 528 20 L 536 30 L 544 20 L 552 30 L 560 20 L 568 30 L 576 20 L 584 30 L 592 20 L 600 30 L 608 20 L 616 30 L 616 30 L 616 646 L 608 656 L 600 646 L 592 656 L 584 646 L 576 656 L 568 646 L 560 656 L 552 646 L 544 656 L 536 646 L 528 656 L 520 646 L 512 656 L 504 646 L 496 656 L 488 646 L 480 656 L 472 646 L 464 656 L 456 646 L 448 656 L 440 646 L 432 656 L 424 646 L 416 656 L 408 646 L 400 656 L 392 646 L 384 656 L 376 646 L 368 656 L 360 646 L 352 656 L 344 646 L 336 656 L 328 646 L 320 656 L 312 646 L 304 656 L 296 646 L 288 656 L 280 646 L 272 656 L 264 646 L 256 656 L 248 646 L 240 656 L 232 646 L 224 656 L 216 646 L 208 656 L 200 646 L 192 656 L 184 646 L 176 656 L 168 646 L 160 656 L 152 646 L 144 656 L 136 646 L 128 656 L 120 646 L 112 656 L 104 646 L 96 656 L 88 646 L 80 656 L 72 646 L 64 656 L 56 646 L 48 656 L 40 646 L 32 656 L 24 646 Z" fill="#FFFDF7" stroke="#DFDAC9" stroke-width="1"/>
+  </g>
+
+  <!-- Header -->
+  <text x="320" y="64" text-anchor="middle" font-size="18" font-weight="900" fill="#1E2923" letter-spacing="2">SHOW ME THE RECEIPTS</text>
+  <text x="320" y="84" text-anchor="middle" font-size="11" font-weight="600" fill="#5C665E" letter-spacing="1.6">RECEIPTS, NOT VIBES // CRYPTOGRAPHIC EVIDENCE AUDIT</text>
+  <line x1="56" y1="100" x2="584" y2="100" stroke="#1E2923" stroke-width="1.5"/>
+
+  <!-- Metadata -->
+  <text x="56" y="124" font-size="11" fill="#4B5563">RECEIPT: <tspan font-weight="700" fill="#1E2923">RCPT-5DE042F0D6F3</tspan></text>
+  <text x="584" y="124" text-anchor="end" font-size="11" fill="#4B5563">2026-12-07T14:25:00Z</text>
+
+  <text x="56" y="144" font-size="11" fill="#4B5563">REPO: <tspan font-weight="700" fill="#1E2923">acme/billing-api</tspan> (fix/rate-limit)</text>
+  <text x="584" y="144" text-anchor="end" font-size="11" fill="#4B5563">SCOPE: <tspan font-weight="700" fill="#1E2923">pr-418</tspan></text>
+
+  <!-- Verdict Pill -->
+  <rect x="56" y="160" width="528" height="34" rx="6" fill="#DCFCE7" stroke="#15803D" stroke-width="1.2"/>
+  <text x="70" y="182" font-size="14" font-weight="900" fill="#166534" letter-spacing="1">VERIFIED · PROOF VERIFIED</text>
+  <text x="570" y="182" text-anchor="end" font-size="12" font-weight="700" fill="#166534">SIG 5DE042F0D6F3</text>
+
+  <!-- Dynamic Body -->
+  <rect x="56" y="212" width="528" height="68" rx="6" fill="#F4F1E6" stroke="#DCD8C8" stroke-width="1"/>
+  <text x="70" y="236" font-size="11" font-weight="700" fill="#525D56" letter-spacing="1">TRUST SCORE</text>
+  <text x="70" y="262" font-size="22" font-weight="800" fill="#166534">100/100</text>
+  <rect x="188" y="246" width="135" height="10" rx="5" fill="#E2DEC9"/>
+  <rect x="188" y="246" width="135" height="10" rx="5" fill="#166534"/>
+  <text x="570" y="236" text-anchor="end" font-size="11" font-weight="700" fill="#525D56">DIFF: 2 FILES (+7/-0)</text>
+  <text x="570" y="260" text-anchor="end" font-size="11" fill="#37433B">CMDS: 2/2 PASS · LEDGER: VALID</text>
+  <text x="56" y="302" font-size="11" font-weight="800" fill="#1E2923" letter-spacing="1.4">EXECUTION LEDGER</text>
+  <line x1="56" y1="310" x2="584" y2="310" stroke="#D6D1BF" stroke-dasharray="4 4"/>
+  <rect x="56" y="316" width="64" height="17" rx="3" fill="#DCFCE7"/>
+  <text x="88" y="328" text-anchor="middle" font-size="10" font-weight="700" fill="#166534">EXIT 0</text>
+  <text x="130" y="328" font-size="12" fill="#1E2923">npm run typecheck</text>
+  <text x="584" y="328" text-anchor="end" font-size="11" fill="#6B7280">610ms</text>
+  <rect x="56" y="339" width="64" height="17" rx="3" fill="#DCFCE7"/>
+  <text x="88" y="351" text-anchor="middle" font-size="10" font-weight="700" fill="#166534">EXIT 0</text>
+  <text x="130" y="351" font-size="12" fill="#1E2923">npm test</text>
+  <text x="584" y="351" text-anchor="end" font-size="11" fill="#6B7280">438ms</text>
+  <text x="56" y="386" font-size="11" font-weight="800" fill="#1E2923" letter-spacing="1.4">FORENSIC AUDIT (0)</text>
+  <line x1="56" y1="394" x2="584" y2="394" stroke="#D6D1BF" stroke-dasharray="4 4"/>
+  <rect x="56" y="398" width="528" height="38" rx="5" fill="#ECFDF5" stroke="#A7F3D0"/>
+  <text x="70" y="421" font-size="12" font-weight="700" fill="#166534">[PASS] Zero unverified claims, bypasses, or test cheats found.</text>
+
+  <!-- Divider before Stamp & Barcode -->
+  <line x1="56" y1="486" x2="584" y2="486" stroke="#1E2923" stroke-width="1.2"/>
+  <text x="56" y="508" font-size="11" font-weight="700" fill="#1E2923">CLAIMS: 1 · VERIFIED: 1 · GHOSTS: 0</text>
+  <text x="56" y="526" font-size="11" fill="#4B5563">VIBE RATIO: 0 · ENGINE v2.0</text>
+
+  <!-- Rotated Rubber Stamp -->
+  <g transform="translate(492, 516) rotate(-8)">
+    <rect x="-86" y="-24" width="172" height="48" rx="6" fill="#DCFCE7" fill-opacity="0.88" stroke="#166534" stroke-width="3"/>
+    <rect x="-81" y="-19" width="162" height="38" rx="4" fill="none" stroke="#166534" stroke-width="1" stroke-dasharray="3 2"/>
+    <text x="0" y="3" text-anchor="middle" font-size="18" font-weight="900" fill="#166534" letter-spacing="2">VERIFIED</text>
+    <text x="0" y="16" text-anchor="middle" font-size="8" font-weight="700" fill="#166534" letter-spacing="1.2">PROOF VERIFIED</text>
+  </g>
+
+  <!-- Deterministic SHA-256 Barcode -->
+  <g>
+    <rect x="56.0" y="560" width="3.5" height="34" fill="#1E2923" rx="0.4"/>
+    <rect x="66.0" y="560" width="3.5" height="34" fill="#1E2923" rx="0.4"/>
+    <rect x="71.0" y="560" width="1.5" height="34" fill="#1E2923" rx="0.4"/>
+    <rect x="74.0" y="560" width="2.5" height="34" fill="#1E2923" rx="0.4"/>
+    <rect x="79.0" y="560" width="3.5" height="34" fill="#1E2923" rx="0.4"/>
+    <rect x="84.0" y="560" width="1.5" height="34" fill="#1E2923" rx="0.4"/>
+    <rect x="87.0" y="560" width="1.5" height="34" fill="#1E2923" rx="0.4"/>
+    <rect x="94.0" y="560" width="1.5" height="34" fill="#1E2923" rx="0.4"/>
+    <rect x="104.0" y="560" width="3.5" height="34" fill="#1E2923" rx="0.4"/>
+    <rect x="111.0" y="560" width="1.5" height="34" fill="#1E2923" rx="0.4"/>
+    <rect x="119.0" y="560" width="3.5" height="34" fill="#1E2923" rx="0.4"/>
+    <rect x="124.0" y="560" width="2.5" height="34" fill="#1E2923" rx="0.4"/>
+    <rect x="130.0" y="560" width="1.5" height="34" fill="#1E2923" rx="0.4"/>
+    <rect x="134.0" y="560" width="3.5" height="34" fill="#1E2923" rx="0.4"/>
+    <rect x="141.0" y="560" width="1.5" height="34" fill="#1E2923" rx="0.4"/>
+    <rect x="144.0" y="560" width="2.5" height="34" fill="#1E2923" rx="0.4"/>
+    <rect x="150.0" y="560" width="3.5" height="34" fill="#1E2923" rx="0.4"/>
+    <rect x="160.0" y="560" width="3.5" height="34" fill="#1E2923" rx="0.4"/>
+    <rect x="165.0" y="560" width="2.5" height="34" fill="#1E2923" rx="0.4"/>
+    <rect x="175.0" y="560" width="3.5" height="34" fill="#1E2923" rx="0.4"/>
+    <rect x="180.0" y="560" width="1.5" height="34" fill="#1E2923" rx="0.4"/>
+    <rect x="183.0" y="560" width="2.5" height="34" fill="#1E2923" rx="0.4"/>
+    <rect x="192.0" y="560" width="2.5" height="34" fill="#1E2923" rx="0.4"/>
+    <rect x="197.0" y="560" width="2.5" height="34" fill="#1E2923" rx="0.4"/>
+    <rect x="203.0" y="560" width="1.5" height="34" fill="#1E2923" rx="0.4"/>
+    <rect x="206.0" y="560" width="3.5" height="34" fill="#1E2923" rx="0.4"/>
+    <rect x="213.0" y="560" width="1.5" height="34" fill="#1E2923" rx="0.4"/>
+    <rect x="216.0" y="560" width="2.5" height="34" fill="#1E2923" rx="0.4"/>
+    <rect x="222.0" y="560" width="3.5" height="34" fill="#1E2923" rx="0.4"/>
+    <rect x="237.0" y="560" width="3.5" height="34" fill="#1E2923" rx="0.4"/>
+    <rect x="247.0" y="560" width="3.5" height="34" fill="#1E2923" rx="0.4"/>
+    <rect x="254.0" y="560" width="3.5" height="34" fill="#1E2923" rx="0.4"/>
+    <rect x="261.0" y="560" width="3.5" height="34" fill="#1E2923" rx="0.4"/>
+    <rect x="270.0" y="560" width="2.5" height="34" fill="#1E2923" rx="0.4"/>
+    <rect x="282.0" y="560" width="1.5" height="34" fill="#1E2923" rx="0.4"/>
+    <rect x="286.0" y="560" width="2.5" height="34" fill="#1E2923" rx="0.4"/>
+    <rect x="304.0" y="560" width="2.5" height="34" fill="#1E2923" rx="0.4"/>
+    <rect x="308.0" y="560" width="1.5" height="34" fill="#1E2923" rx="0.4"/>
+    <rect x="312.0" y="560" width="1.5" height="34" fill="#1E2923" rx="0.4"/>
+    <rect x="316.0" y="560" width="3.5" height="34" fill="#1E2923" rx="0.4"/>
+  </g>
+  <text x="56" y="610" font-size="10" fill="#5C665E">SHA-256: 5de042f0d6f3b07ea6bcab3e4720af4acbca279838b21a56</text>
+  <text x="584" y="610" text-anchor="end" font-size="10" font-weight="700" fill="#1E2923">git-receipts</text>
+</svg>

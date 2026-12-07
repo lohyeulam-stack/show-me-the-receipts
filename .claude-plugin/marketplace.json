@@ -1,14 +1,14 @@
 {
   "$schema": "https://www.schemastore.org/claude-code-marketplace.json",
   "name": "show-me-the-receipts",
-  "description": "拿证据来的输出纪律：结论先行、可验证、可执行、可验收。",
+  "description": "Receipts, not vibes. Anti-cheating verification gate, execution ledger, and evidence-first output discipline.",
   "owner": {
     "name": "BarroLuo"
   },
   "plugins": [
     {
       "name": "show-me-the-receipts",
-      "description": "Receipts-first, anti-sycophancy output discipline for reports, reviews, and retro writeups.",
+      "description": "Zero-dependency anti-cheating & proof-of-work gate for AI coding agents + evidence-first writing discipline.",
       "source": "./",
       "category": "productivity"
     }

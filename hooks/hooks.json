@@ -12,6 +12,43 @@
           }
         ]
       }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node -e \"const p=require('node:path'),cp=require('node:child_process');const r=process.env.CLAUDE_PLUGIN_ROOT||process.env.PLUGIN_ROOT||process.cwd();const res=cp.spawnSync(process.execPath,[p.join(r,'hooks','run-hook.mjs'),'pre-tool'],{stdio:'inherit'});process.exit(res.status??0)\"",
+            "timeout": 15,
+            "statusMessage": "Checking command for hook/gate bypasses..."
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Bash|Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node -e \"const p=require('node:path'),cp=require('node:child_process');const r=process.env.CLAUDE_PLUGIN_ROOT||process.env.PLUGIN_ROOT||process.cwd();const res=cp.spawnSync(process.execPath,[p.join(r,'hooks','run-hook.mjs'),'post-tool'],{stdio:'inherit'});process.exit(res.status??0)\"",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node -e \"const p=require('node:path'),cp=require('node:child_process');const r=process.env.CLAUDE_PLUGIN_ROOT||process.env.PLUGIN_ROOT||process.cwd();const res=cp.spawnSync(process.execPath,[p.join(r,'hooks','run-hook.mjs'),'stop'],{stdio:'inherit'});process.exit(res.status??0)\"",
+            "timeout": 30,
+            "statusMessage": "Auditing claims and diff against execution ledger..."
+          }
+        ]
+      }
     ]
   }
 }
