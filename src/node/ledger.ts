@@ -102,6 +102,14 @@ export function appendLedgerEntry(
   return fullEntry;
 }
 
+function quoteShellArg(arg: string): string {
+  if (!/[\s()'"&|;<>*?$\\[\]{}!]/.test(arg)) return arg;
+  if (process.platform === "win32") {
+    return `"${arg.replace(/"/g, '\\"')}"`;
+  }
+  return `'${arg.replace(/'/g, `'\\''`)}'`;
+}
+
 export function recordCommand(
   cwd: string,
   commandParts: string[],
@@ -110,9 +118,7 @@ export function recordCommand(
   const commandStr =
     commandParts.length === 1
       ? commandParts[0]!
-      : commandParts
-          .map((p) => (/\s/.test(p) ? `"${p.replace(/"/g, '\\"')}"` : p))
-          .join(" ");
+      : commandParts.map((p) => quoteShellArg(p)).join(" ");
 
   const startedAt = Date.now();
   const result = spawnSync(commandStr, {
