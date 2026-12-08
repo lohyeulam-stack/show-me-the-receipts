@@ -43,8 +43,10 @@ function appendLineIfMissing(filePath: string, line: string): boolean {
   return true;
 }
 
+const GITHUB_NPX_SPEC = "github:lohyeulam-stack/show-me-the-receipts";
+
 function buildHookCmd(hookSubcmd: string): string {
-  return `npx --no-install git-receipts hook ${hookSubcmd} || npx --yes git-receipts hook ${hookSubcmd}`;
+  return `node -e "const fs=require('node:fs'),cp=require('node:child_process'),p=require('node:path');const w=process.platform==='win32';const lb=p.join('node_modules','.bin',w?'git-receipts.cmd':'git-receipts');const self=fs.existsSync('hooks/cli.bundle.mjs')&&fs.existsSync('package.json')&&fs.readFileSync('package.json','utf8').includes('git-receipts');const cmd=self?process.execPath:fs.existsSync(lb)?lb:(w?'npx.cmd':'npx');const args=self?['hooks/cli.bundle.mjs','hook','${hookSubcmd}']:fs.existsSync(lb)?['hook','${hookSubcmd}']:['-y','${GITHUB_NPX_SPEC}','hook','${hookSubcmd}'];const r=cp.spawnSync(cmd,args,{stdio:'inherit',shell:w&&cmd!==process.execPath});process.exit(r.status??0)"`;
 }
 
 export function initEcosystem(cwd: string, options: InitOptions): InitResult {
@@ -123,10 +125,10 @@ alwaysApply: true
 
 # Show Me The Receipts Discipline
 
-1. Never claim tests, build, or typecheck passed unless you executed them AFTER your latest edit via \`npx git-receipts run -- <cmd>\` (or observed exit 0 in this turn).
+1. Never claim tests, build, or typecheck passed unless you executed them AFTER your latest edit via \`npx -y ${GITHUB_NPX_SPEC} run -- <cmd>\` (or local \`git-receipts run -- <cmd>\`).
 2. Never pass \`--no-verify\`, \`HUSKY=0\`, \`|| true\`, \`it.skip\`, \`@ts-ignore\`, \`expect(true).toBe(true)\`, or empty \`catch {}\` blocks.
 3. Lead with your conclusion, separate verified facts from unknowns, and cite real file paths + line numbers.
-4. Before finalizing, verify with \`npx git-receipts audit --claim "<summary>"\`.
+4. Before finalizing, verify with \`npx -y ${GITHUB_NPX_SPEC} audit --claim "<summary>"\`.
 `,
       "utf8",
     );
@@ -139,10 +141,10 @@ alwaysApply: true
     const block = `${AGENTS_MARKER_START}
 ## Verification & Proof-of-Work Discipline (Show Me The Receipts)
 
-- Execute verification commands through \`npx git-receipts run -- <cmd>\` so outputs and exit codes are logged in \`.receipts/ledger.jsonl\`.
+- Execute verification commands through \`npx -y ${GITHUB_NPX_SPEC} run -- <cmd>\` (or local \`git-receipts run -- <cmd>\`) so outputs and exit codes are logged in \`.receipts/ledger.jsonl\`.
 - Never claim tests or builds pass without a post-edit exit-0 receipt. If checks could not run, explicitly state \`unverified\` / \`unknown\`.
 - Never use \`--no-verify\`, \`HUSKY=0\`, \`|| true\`, skipped tests (\`.skip\`), tautological assertions (\`expect(true).toBe(true)\`), \`@ts-ignore\`, or empty \`catch {}\`.
-- Audit before finishing: \`npx git-receipts audit --claim "<your final summary>"\`.
+- Audit before finishing: \`npx -y ${GITHUB_NPX_SPEC} audit --claim "<your final summary>"\`.
 ${AGENTS_MARKER_END}`;
 
     const existing = fs.existsSync(agentsPath) ? fs.readFileSync(agentsPath, "utf8") : "";
@@ -176,12 +178,16 @@ ${AGENTS_MARKER_END}`;
       }
       const script = `#!/bin/sh
 # show-me-the-receipts pre-commit gate
-if command -v receipts >/dev/null 2>&1; then
+if command -v git-receipts >/dev/null 2>&1; then
+  exec git-receipts hook git-pre-commit
+elif command -v receipts >/dev/null 2>&1; then
   exec receipts hook git-pre-commit
-elif [ -f "./dist/cli.js" ]; then
-  exec node ./dist/cli.js hook git-pre-commit
+elif [ -x "./node_modules/.bin/git-receipts" ]; then
+  exec ./node_modules/.bin/git-receipts hook git-pre-commit
+elif [ -f "./hooks/cli.bundle.mjs" ] && grep -q '"git-receipts"' ./package.json 2>/dev/null; then
+  exec node ./hooks/cli.bundle.mjs hook git-pre-commit
 elif command -v npx >/dev/null 2>&1; then
-  exec npx --no-install git-receipts hook git-pre-commit
+  exec npx -y ${GITHUB_NPX_SPEC} hook git-pre-commit
 fi
 exit 0
 `;
@@ -243,11 +249,17 @@ jobs:
         : {}) as Record<string, unknown>;
       servers["show-me-the-receipts"] = {
         command: "npx",
-        args: ["-y", "git-receipts", "mcp"],
+        args: ["-y", GITHUB_NPX_SPEC, "mcp"],
       };
       return { ...cur, mcpServers: servers };
     });
     updatedFiles.push(".mcp.json");
+  }
+
+  if (wantClaude || wantGit) {
+    notes.push(
+      `Tip: Install locally for <50ms hook latency: npm install -D ${GITHUB_NPX_SPEC}`,
+    );
   }
 
   return { updatedFiles, notes };

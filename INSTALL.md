@@ -47,14 +47,14 @@ Included hooks in `hooks/hooks.json`:
 <details>
 <summary><strong>MCP Server (Claude Code, Claude Desktop, Cursor, Codex, Windsurf)</strong></summary>
 
-Add to `.mcp.json` or run `npx git-receipts init --mcp`:
+Add to `.mcp.json` or run `npx -y github:lohyeulam-stack/show-me-the-receipts init --mcp`:
 
 ```json
 {
   "mcpServers": {
     "show-me-the-receipts": {
       "command": "npx",
-      "args": ["-y", "git-receipts", "mcp"]
+      "args": ["-y", "github:lohyeulam-stack/show-me-the-receipts", "mcp"]
     }
   }
 }

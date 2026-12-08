@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
+import { execFileSync, execSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -81,4 +81,45 @@ test("bin/cli.mjs and hooks/cli.bundle.mjs launchers both execute main once", ()
   });
   assert.ok(demoOut.includes("BUSTED"));
   assert.ok(demoOut.includes("VERIFIED"));
+});
+
+test("init --all in an external repo avoids npx --no-install E404 and dist/cli.js collisions", () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "smr-foreign-init-"));
+  try {
+    execFileSync("git", ["init"], { cwd: tmpDir, stdio: "ignore" });
+    // Foreign repo happens to have its own dist/cli.js and package.json
+    fs.mkdirSync(path.join(tmpDir, "dist"), { recursive: true });
+    fs.writeFileSync(path.join(tmpDir, "dist", "cli.js"), "throw new Error('foreign cli invoked');\n", "utf8");
+    fs.writeFileSync(path.join(tmpDir, "package.json"), JSON.stringify({ name: "my-app" }), "utf8");
+
+    runCli(["init", "--all"], tmpDir);
+
+    const mcpJson = JSON.parse(fs.readFileSync(path.join(tmpDir, ".mcp.json"), "utf8"));
+    assert.deepEqual(mcpJson.mcpServers["show-me-the-receipts"], {
+      command: "npx",
+      args: ["-y", "github:lohyeulam-stack/show-me-the-receipts", "mcp"],
+    });
+
+    const preCommit = fs.readFileSync(path.join(tmpDir, ".git", "hooks", "pre-commit"), "utf8");
+    assert.equal(preCommit.includes("./dist/cli.js"), false);
+    assert.equal(preCommit.includes("--no-install git-receipts"), false);
+    assert.ok(preCommit.includes("github:lohyeulam-stack/show-me-the-receipts hook git-pre-commit"));
+
+    const claudeSettings = JSON.parse(fs.readFileSync(path.join(tmpDir, ".claude", "settings.json"), "utf8"));
+    const preToolCmd = claudeSettings.hooks.PreToolUse[0].hooks[0].command;
+    assert.equal(preToolCmd.includes("--no-install git-receipts"), false);
+    assert.ok(preToolCmd.includes("github:lohyeulam-stack/show-me-the-receipts"));
+
+    // Verify generated hook command actually runs cleanly in a repo with a local bundle
+    fs.mkdirSync(path.join(tmpDir, "hooks"), { recursive: true });
+    fs.copyFileSync(path.resolve(__dirname, "../hooks/cli.bundle.mjs"), path.join(tmpDir, "hooks", "cli.bundle.mjs"));
+    fs.writeFileSync(path.join(tmpDir, "package.json"), JSON.stringify({ name: "git-receipts" }), "utf8");
+    execSync(preToolCmd, {
+      cwd: tmpDir,
+      input: JSON.stringify({ tool_name: "Bash", tool_input: { command: "npm test" } }),
+      encoding: "utf8",
+    });
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
 });

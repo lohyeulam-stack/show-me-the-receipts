@@ -1162,10 +1162,10 @@
 
       const previews = [];
       if (claude) {
-        previews.push(`// .claude/settings.json\n${JSON.stringify({ hooks: { PreToolUse: [{ matcher: "Bash", hooks: [{ type: "command", command: "npx --no-install git-receipts hook pre-tool" }] }], PostToolUse: [{ matcher: "Bash|Edit|Write|MultiEdit", hooks: [{ type: "command", command: "npx --no-install git-receipts hook post-tool" }] }], Stop: [{ hooks: [{ type: "command", command: "npx --no-install git-receipts hook stop" }] }] } }, null, 2)}`);
+        previews.push(`// .claude/settings.json\n${JSON.stringify({ hooks: { PreToolUse: [{ matcher: "Bash", hooks: [{ type: "command", command: "npx -y github:lohyeulam-stack/show-me-the-receipts hook pre-tool" }] }], PostToolUse: [{ matcher: "Bash|Edit|Write|MultiEdit", hooks: [{ type: "command", command: "npx -y github:lohyeulam-stack/show-me-the-receipts hook post-tool" }] }], Stop: [{ hooks: [{ type: "command", command: "npx -y github:lohyeulam-stack/show-me-the-receipts hook stop" }] }] } }, null, 2)}`);
       }
       if (mcp) {
-        previews.push(`// .mcp.json\n${JSON.stringify({ mcpServers: { "show-me-the-receipts": { command: "npx", args: ["-y", "git-receipts", "mcp"] } } }, null, 2)}`);
+        previews.push(`// .mcp.json\n${JSON.stringify({ mcpServers: { "show-me-the-receipts": { command: "npx", args: ["-y", "github:lohyeulam-stack/show-me-the-receipts", "mcp"] } } }, null, 2)}`);
       }
       if (gha) {
         previews.push(`# .github/workflows/receipts.yml\n- uses: lohyeulam-stack/show-me-the-receipts@v2\n  with:\n    github-token: \${{ secrets.GITHUB_TOKEN }}\n    fail-on: critical`);
