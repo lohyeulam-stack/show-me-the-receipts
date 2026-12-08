@@ -67,7 +67,7 @@ export function renderMarkdownReceipt(report: ReceiptReport): string {
 
   lines.push("");
   lines.push(
-    `<sub>Verified deterministically by <a href="https://github.com/lohyeulam-stack/show-me-the-receipts">Show Me The Receipts</a> · SHA-256 <code>${report.digest.slice(0, 16)}</code> · "Receipts, not vibes."</sub>`,
+    `<sub>Verified deterministically by <a href="https://github.com/lohyeulam-stack/show-me-the-receipts">Show Me The Receipts</a> · <a href="https://lohyeulam-stack.github.io/show-me-the-receipts/">Browser Playground</a> · SHA-256 <code>${report.digest.slice(0, 16)}</code> · "Receipts, not vibes."</sub>`,
   );
 
   return lines.join("\n");

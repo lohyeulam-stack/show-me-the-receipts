@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import http from "node:http";
 import test from "node:test";
 import {
   audit,
@@ -8,6 +9,7 @@ import {
   reconstructDiffFromPrFiles,
   verifyLedgerChain,
 } from "../dist/core/index.js";
+import { fetchGitHubCheckLedger } from "../dist/index.js";
 
 test("parseGitHubPrRef parses PR URLs, suffixes, and shorthand safely", () => {
   assert.deepEqual(parseGitHubPrRef("https://github.com/vercel/next.js/pull/12345"), {
@@ -132,4 +134,82 @@ test("buildLedgerFromGitHubChecks falls back to legacy commit statuses when chec
   assert.equal(statusLedger[0].category, "test");
   assert.equal(statusLedger[0].exitCode, 0);
   assert.equal(verifyLedgerChain(statusLedger).valid, true);
+});
+
+test("fetchGitHubCheckLedger hydrates check runs, excludes self job, and falls back to statuses", async () => {
+  let mode = "checks";
+  const server = http.createServer((req, res) => {
+    res.setHeader("Content-Type", "application/json");
+    if (req.url?.includes("/check-runs")) {
+      res.end(
+        JSON.stringify({
+          check_runs:
+            mode === "checks"
+              ? [
+                  {
+                    name: "Show Me The Receipts",
+                    status: "completed",
+                    conclusion: "failure",
+                  },
+                  {
+                    name: "CI / unit-tests",
+                    status: "completed",
+                    conclusion: "success",
+                    started_at: "2026-12-08T00:00:00Z",
+                    completed_at: "2026-12-08T00:00:04Z",
+                  },
+                ]
+              : [],
+        }),
+      );
+      return;
+    }
+    if (req.url?.includes("/status")) {
+      res.end(
+        JSON.stringify({
+          statuses: [
+            {
+              context: "ci/pytest",
+              state: "success",
+              updated_at: "2026-12-08T00:01:00Z",
+            },
+          ],
+        }),
+      );
+      return;
+    }
+    res.statusCode = 404;
+    res.end("{}");
+  });
+
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  try {
+    const { port } = server.address();
+    const apiBase = `http://127.0.0.1:${port}`;
+
+    const checksLedger = await fetchGitHubCheckLedger({
+      apiBase,
+      owner: "acme",
+      repo: "app",
+      headSha: "abc1234",
+      excludeCheckNames: ["Show Me The Receipts"],
+    });
+    assert.equal(checksLedger.length, 1);
+    assert.equal(checksLedger[0].command, "gh-check: CI / unit-tests");
+    assert.equal(checksLedger[0].exitCode, 0);
+    assert.equal(checksLedger[0].durationMs, 4000);
+
+    mode = "status-fallback";
+    const statusLedger = await fetchGitHubCheckLedger({
+      apiBase,
+      owner: "acme",
+      repo: "app",
+      headSha: "abc1234",
+    });
+    assert.equal(statusLedger.length, 1);
+    assert.equal(statusLedger[0].command, "gh-status: ci/pytest");
+    assert.equal(statusLedger[0].exitCode, 0);
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+  }
 });

@@ -5,7 +5,7 @@ import {
   type GitHubCheckRunItem,
   type GitHubCommitStatusItem,
 } from "../core/pr-url.js";
-import type { ReceiptReport, ReceiptsConfig } from "../core/types.js";
+import type { LedgerEntry, ReceiptReport, ReceiptsConfig } from "../core/types.js";
 import { loadConfig } from "./config.js";
 
 export interface GitHubPrMeta {
@@ -28,6 +28,83 @@ export interface AuditGitHubPrResult {
   report: ReceiptReport;
 }
 
+export interface FetchGitHubCheckLedgerOptions {
+  apiBase?: string;
+  owner: string;
+  repo: string;
+  headSha: string;
+  token?: string;
+  excludeCheckNames?: string[];
+}
+
+function buildGitHubHeaders(token: string, accept: string): Record<string, string> {
+  const headers: Record<string, string> = {
+    "User-Agent": "git-receipts/2.2.0",
+    Accept: accept,
+  };
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+  return headers;
+}
+
+/**
+ * Fetches GitHub Check Runs (or legacy Commit Statuses when check runs are absent)
+ * for a commit SHA and converts them into a hash-chained LedgerEntry array.
+ */
+export async function fetchGitHubCheckLedger(
+  options: FetchGitHubCheckLedgerOptions,
+): Promise<LedgerEntry[]> {
+  const { owner, repo, headSha } = options;
+  if (!headSha || !owner || !repo) return [];
+
+  const apiBase = (options.apiBase ?? process.env.GITHUB_API_URL ?? "https://api.github.com").replace(
+    /\/+$/,
+    "",
+  );
+  const token = options.token ?? "";
+  const headers = buildGitHubHeaders(token, "application/vnd.github+json");
+  const excludeSet = new Set(
+    (options.excludeCheckNames ?? []).map((n) => n.trim().toLowerCase()).filter(Boolean),
+  );
+
+  let checkRuns: GitHubCheckRunItem[] = [];
+  const checkRes = await fetch(
+    `${apiBase}/repos/${owner}/${repo}/commits/${headSha}/check-runs?per_page=100`,
+    { headers },
+  ).catch(() => null);
+
+  if (checkRes && checkRes.ok) {
+    const checkJson = (await checkRes.json().catch(() => null)) as {
+      check_runs?: GitHubCheckRunItem[];
+    } | null;
+    if (Array.isArray(checkJson?.check_runs)) {
+      checkRuns = checkJson.check_runs.filter(
+        (run) => !excludeSet.has((run?.name ?? "").trim().toLowerCase()),
+      );
+    }
+  }
+
+  let commitStatuses: GitHubCommitStatusItem[] = [];
+  if (checkRuns.length === 0) {
+    const statusRes = await fetch(`${apiBase}/repos/${owner}/${repo}/commits/${headSha}/status`, {
+      headers,
+    }).catch(() => null);
+    if (statusRes && statusRes.ok) {
+      const statusJson = (await statusRes.json().catch(() => null)) as {
+        statuses?: GitHubCommitStatusItem[];
+      } | null;
+      if (Array.isArray(statusJson?.statuses)) {
+        commitStatuses = statusJson.statuses.filter(
+          (st) => !excludeSet.has((st?.context ?? "").trim().toLowerCase()),
+        );
+      }
+    }
+  }
+
+  return buildLedgerFromGitHubChecks(checkRuns, commitStatuses);
+}
+
 export async function fetchAndAuditGitHubPr(
   prRefInput: string,
   options: {
@@ -48,18 +125,8 @@ export async function fetchAndAuditGitHubPr(
   const apiBase = (process.env.GITHUB_API_URL ?? "https://api.github.com").replace(/\/+$/, "");
   const prUrl = `${apiBase}/repos/${parsed.owner}/${parsed.repo}/pulls/${parsed.number}`;
 
-  const baseHeaders: Record<string, string> = {
-    "User-Agent": "git-receipts/2.2.0",
-  };
-  if (token) {
-    baseHeaders.Authorization = `Bearer ${token}`;
-  }
-
   const metaRes = await fetch(prUrl, {
-    headers: {
-      ...baseHeaders,
-      Accept: "application/vnd.github+json",
-    },
+    headers: buildGitHubHeaders(token, "application/vnd.github+json"),
   });
 
   if (!metaRes.ok) {
@@ -88,59 +155,24 @@ export async function fetchAndAuditGitHubPr(
   };
 
   const headSha = metaJson.head?.sha ?? "";
-  const diffPromise = fetch(prUrl, {
-    headers: {
-      ...baseHeaders,
-      Accept: "application/vnd.github.v3.diff",
-    },
-  });
-  const checkRunsPromise = headSha
-    ? fetch(`${apiBase}/repos/${parsed.owner}/${parsed.repo}/commits/${headSha}/check-runs?per_page=100`, {
-        headers: {
-          ...baseHeaders,
-          Accept: "application/vnd.github+json",
-        },
-      }).catch(() => null)
-    : Promise.resolve(null);
-
-  const [diffRes, checkRunsRes] = await Promise.all([diffPromise, checkRunsPromise]);
+  const [diffRes, ledger] = await Promise.all([
+    fetch(prUrl, {
+      headers: buildGitHubHeaders(token, "application/vnd.github.v3.diff"),
+    }),
+    fetchGitHubCheckLedger({
+      apiBase,
+      owner: parsed.owner,
+      repo: parsed.repo,
+      headSha,
+      token,
+    }),
+  ]);
 
   if (!diffRes.ok) {
     throw new Error(`Failed to fetch unified PR diff from GitHub (${diffRes.status}).`);
   }
 
   const diffText = await diffRes.text();
-
-  let checkRuns: GitHubCheckRunItem[] = [];
-  if (checkRunsRes && checkRunsRes.ok) {
-    const checkJson = (await checkRunsRes.json().catch(() => null)) as {
-      check_runs?: GitHubCheckRunItem[];
-    } | null;
-    if (Array.isArray(checkJson?.check_runs)) {
-      checkRuns = checkJson.check_runs;
-    }
-  }
-
-  let commitStatuses: GitHubCommitStatusItem[] = [];
-  if (checkRuns.length === 0 && headSha) {
-    const statusRes = await fetch(
-      `${apiBase}/repos/${parsed.owner}/${parsed.repo}/commits/${headSha}/status`,
-      {
-        headers: {
-          ...baseHeaders,
-          Accept: "application/vnd.github+json",
-        },
-      },
-    ).catch(() => null);
-    if (statusRes && statusRes.ok) {
-      const statusJson = (await statusRes.json().catch(() => null)) as {
-        statuses?: GitHubCommitStatusItem[];
-      } | null;
-      if (Array.isArray(statusJson?.statuses)) {
-        commitStatuses = statusJson.statuses;
-      }
-    }
-  }
 
   const prMeta: GitHubPrMeta = {
     owner: parsed.owner,
@@ -166,7 +198,6 @@ export async function fetchAndAuditGitHubPr(
   }
 
   const claimText = [prMeta.title, prMeta.body].filter(Boolean).join("\n\n");
-  const ledger = buildLedgerFromGitHubChecks(checkRuns, commitStatuses);
   const report = audit({
     diffText,
     claimText: claimText || undefined,

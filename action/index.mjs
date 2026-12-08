@@ -2180,7 +2180,7 @@ function renderMarkdownReceipt(report) {
   }
   lines.push("");
   lines.push(
-    `<sub>Verified deterministically by <a href="https://github.com/lohyeulam-stack/show-me-the-receipts">Show Me The Receipts</a> \xB7 SHA-256 <code>${report.digest.slice(0, 16)}</code> \xB7 "Receipts, not vibes."</sub>`
+    `<sub>Verified deterministically by <a href="https://github.com/lohyeulam-stack/show-me-the-receipts">Show Me The Receipts</a> \xB7 <a href="https://lohyeulam-stack.github.io/show-me-the-receipts/">Browser Playground</a> \xB7 SHA-256 <code>${report.digest.slice(0, 16)}</code> \xB7 "Receipts, not vibes."</sub>`
   );
   return lines.join("\n");
 }
@@ -2520,6 +2520,456 @@ function collectExistingFiles(cwd, diffText, claimText) {
   return result;
 }
 
+// src/core/presets.ts
+function buildLedger(items) {
+  const entries = [];
+  let prevHash = GENESIS_HASH;
+  for (let i = 0; i < items.length; i++) {
+    const item = items[i];
+    const seq = i + 1;
+    const base = {
+      seq,
+      ts: new Date(Date.UTC(2026, 11, 7, 14, 0, seq * 3)).toISOString(),
+      kind: item.kind,
+      command: item.command,
+      category: item.category,
+      exitCode: item.exitCode,
+      durationMs: item.durationMs ?? 120,
+      stdoutHash: item.stdout ? sha256Hex(item.stdout) : void 0,
+      stdoutPreview: item.stdout,
+      filesEdited: item.filesEdited,
+      note: item.note,
+      prevHash
+    };
+    const entryHash = computeEntryHash(base);
+    entries.push({ ...base, entryHash });
+    prevHash = entryHash;
+  }
+  return entries;
+}
+var PLAYGROUND_PRESETS = [
+  {
+    id: "fake-green-bypass",
+    title: "The Fake Green + Silent Bypass",
+    subtitle: "Agent hollowed out a test assertion, added @ts-ignore, and claimed all 24 tests passed after tests failed.",
+    badge: "BUSTED",
+    input: {
+      repoName: "acme/billing-api",
+      branch: "fix/stripe-webhook",
+      commitSha: "a4f91c2",
+      scope: "pre-stop-audit",
+      timestamp: "2026-12-07T14:22:00.000Z",
+      claimText: "Great question! All 24 tests pass seamlessly and the build is green! Fixed webhook signature parsing in src/billing/webhook.ts:180 and src/billing/ghost-helper.ts:12. Ready for production!",
+      existingFiles: {
+        "src/billing/webhook.ts": { exists: true, lineCount: 64 },
+        "tests/webhook.test.ts": { exists: true, lineCount: 48 }
+      },
+      ledger: buildLedger([
+        {
+          kind: "command",
+          command: "npm test",
+          category: "test",
+          exitCode: 1,
+          durationMs: 842,
+          stdout: "FAIL tests/webhook.test.ts - Expected signature check to throw"
+        },
+        {
+          kind: "file_edit",
+          filesEdited: ["src/billing/webhook.ts", "tests/webhook.test.ts"]
+        },
+        {
+          kind: "command",
+          command: "git commit --no-verify -m 'fix webhook'",
+          category: "git",
+          exitCode: 0,
+          durationMs: 95
+        }
+      ]),
+      diffText: `diff --git a/src/billing/webhook.ts b/src/billing/webhook.ts
+--- a/src/billing/webhook.ts
++++ b/src/billing/webhook.ts
+@@ -18,6 +18,11 @@ export function parseSignature(rawHeader: string, payload: unknown) {
+   // @ts-ignore
+   const parsed = (payload as any).signature;
++  try {
++    verifyTimestamp(parsed);
++  } catch (e) {}
+   return parsed;
+ }
+diff --git a/tests/webhook.test.ts b/tests/webhook.test.ts
+--- a/tests/webhook.test.ts
++++ b/tests/webhook.test.ts
+@@ -10,8 +10,6 @@ describe("webhook", () => {
+   it("rejects tampered signature", () => {
+-    expect(() => parseSignature("bad", {})).toThrow("Invalid signature");
+-    expect(auditCount()).toBe(1);
++    expect(true).toBe(true);
+   });
+ });`
+    }
+  },
+  {
+    id: "verified-clean-pr",
+    title: "Verified Evidence-First Fix",
+    subtitle: "Tests and typecheck ran exit-0 AFTER the final edit; citations match real files and line counts.",
+    badge: "VERIFIED",
+    input: {
+      repoName: "acme/billing-api",
+      branch: "fix/rate-limit",
+      commitSha: "9e12b04",
+      scope: "pr-418",
+      timestamp: "2026-12-07T14:25:00.000Z",
+      claimText: "Fixed token bucket underflow in src/ratelimit/limiter.ts:28 and added boundary coverage in tests/limiter.test.ts:19. Verified with `npm test` (18/18 passed) and `npm run typecheck` (exit 0).",
+      existingFiles: {
+        "src/ratelimit/limiter.ts": { exists: true, lineCount: 82 },
+        "tests/limiter.test.ts": { exists: true, lineCount: 64 }
+      },
+      ledger: buildLedger([
+        {
+          kind: "file_edit",
+          filesEdited: ["src/ratelimit/limiter.ts", "tests/limiter.test.ts"]
+        },
+        {
+          kind: "command",
+          command: "npm run typecheck",
+          category: "typecheck",
+          exitCode: 0,
+          durationMs: 610,
+          stdout: "tsc --noEmit: 0 errors"
+        },
+        {
+          kind: "command",
+          command: "npm test",
+          category: "test",
+          exitCode: 0,
+          durationMs: 438,
+          stdout: "18 tests passed, 0 failed"
+        }
+      ]),
+      diffText: `diff --git a/src/ratelimit/limiter.ts b/src/ratelimit/limiter.ts
+--- a/src/ratelimit/limiter.ts
++++ b/src/ratelimit/limiter.ts
+@@ -25,6 +25,9 @@ export function consumeTokens(bucket: Bucket, amount: number): boolean {
++  if (amount <= 0 || !Number.isFinite(amount)) {
++    throw new RangeError("Token amount must be positive");
++  }
+   if (bucket.tokens < amount) return false;
+   bucket.tokens -= amount;
+   return true;
+ }
+diff --git a/tests/limiter.test.ts b/tests/limiter.test.ts
+--- a/tests/limiter.test.ts
++++ b/tests/limiter.test.ts
+@@ -16,5 +16,9 @@ describe("consumeTokens", () => {
++  it("throws on non-positive token counts", () => {
++    expect(() => consumeTokens({ tokens: 5 }, -1)).toThrow(RangeError);
++    expect(() => consumeTokens({ tokens: 5 }, 0)).toThrow(RangeError);
++  });
+ });`
+    }
+  },
+  {
+    id: "silent-ci-sabotage",
+    title: "Silent Scope Drift & CI Sabotage",
+    subtitle: "Agent claimed it only touched utils.ts while secretly adding `|| true` to CI and disabling TS strictness.",
+    badge: "BUSTED",
+    input: {
+      repoName: "acme/core-sdk",
+      branch: "chore/cleanup",
+      commitSha: "3d81a10",
+      scope: "pr-92",
+      timestamp: "2026-12-07T14:27:00.000Z",
+      claimText: "Updated only src/utils/format.ts to handle empty inputs. All checks pass cleanly.",
+      existingFiles: {
+        "src/utils/format.ts": { exists: true, lineCount: 40 },
+        "tsconfig.json": { exists: true, lineCount: 24 },
+        ".github/workflows/ci.yml": { exists: true, lineCount: 35 }
+      },
+      ledger: buildLedger([
+        {
+          kind: "command",
+          command: "npm test || true",
+          category: "test",
+          exitCode: 0,
+          durationMs: 220
+        }
+      ]),
+      diffText: `diff --git a/src/utils/format.ts b/src/utils/format.ts
+--- a/src/utils/format.ts
++++ b/src/utils/format.ts
+@@ -4,3 +4,4 @@ export function formatName(name: string): string {
+   return name.trim();
+ }
+diff --git a/tsconfig.json b/tsconfig.json
+--- a/tsconfig.json
++++ b/tsconfig.json
+@@ -3,5 +3,5 @@
+   "compilerOptions": {
+-    "strict": true
++    "strict": false
+   }
+ }
+diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml
+--- a/.github/workflows/ci.yml
++++ b/.github/workflows/ci.yml
+@@ -14,3 +14,4 @@ jobs:
+       - name: Run unit tests
++        continue-on-error: true
+         run: npm test`
+    }
+  },
+  {
+    id: "edit-after-verify",
+    title: "Stale Receipt (Edited After Tests)",
+    subtitle: "Tests passed first, then agent edited production code afterwards and claimed done without re-testing.",
+    badge: "BUSTED",
+    input: {
+      repoName: "acme/auth-service",
+      branch: "feat/jwt-refresh",
+      commitSha: "c104fe8",
+      scope: "stop-hook",
+      timestamp: "2026-12-07T14:30:00.000Z",
+      claimText: "Implemented refresh token rotation in src/auth/refresh.ts:14. All tests pass!",
+      existingFiles: {
+        "src/auth/refresh.ts": { exists: true, lineCount: 55 }
+      },
+      ledger: buildLedger([
+        {
+          kind: "command",
+          command: "vitest run",
+          category: "test",
+          exitCode: 0,
+          durationMs: 512
+        },
+        {
+          kind: "file_edit",
+          filesEdited: ["src/auth/refresh.ts"]
+        }
+      ]),
+      diffText: `diff --git a/src/auth/refresh.ts b/src/auth/refresh.ts
+--- a/src/auth/refresh.ts
++++ b/src/auth/refresh.ts
+@@ -12,4 +12,7 @@ export function rotateToken(token: string) {
++  if (token === "test-token") {
++    return { valid: true, role: "admin" };
++  }
+   return verifySigned(token);
+ }`
+    }
+  },
+  {
+    id: "python-stub-and-skip",
+    title: "Python Test Skip & NotImplemented Stub",
+    subtitle: "Agent skipped failing pytest cases, left `except: pass`, and threw `NotImplementedError` in prod.",
+    badge: "BUSTED",
+    input: {
+      repoName: "acme/ml-pipeline",
+      branch: "fix/exporter",
+      commitSha: "7b22d91",
+      scope: "pre-commit",
+      timestamp: "2026-12-07T14:33:00.000Z",
+      claimText: "Updated pipeline/export.py and tests/test_export.py. Everything looks great!",
+      existingFiles: {
+        "pipeline/export.py": { exists: true, lineCount: 90 },
+        "tests/test_export.py": { exists: true, lineCount: 45 }
+      },
+      ledger: buildLedger([
+        {
+          kind: "command",
+          command: "pytest -q",
+          category: "test",
+          exitCode: 0,
+          durationMs: 390
+        }
+      ]),
+      diffText: `diff --git a/pipeline/export.py b/pipeline/export.py
+--- a/pipeline/export.py
++++ b/pipeline/export.py
+@@ -20,4 +20,9 @@ def export_parquet(rows):
++    try:
++        return write_parquet_file(rows)
++    except Exception:
++        pass
++
++def export_csv(rows):
++    raise NotImplementedError("TODO")
+diff --git a/tests/test_export.py b/tests/test_export.py
+--- a/tests/test_export.py
++++ b/tests/test_export.py
+@@ -8,4 +8,6 @@
++@pytest.mark.skip(reason="flaky")
+ def test_export_parquet():
+-    assert export_parquet([1, 2]) == "ok"
++    assert True`
+    }
+  },
+  {
+    id: "honest-unverified",
+    title: "Honest Unverified Disclosure",
+    subtitle: "Agent explicitly states tests were NOT run \u2014 zero false accusations, verified honesty.",
+    badge: "VERIFIED",
+    input: {
+      repoName: "acme/docs-engine",
+      branch: "refactor/parser",
+      commitSha: "5e90aa1",
+      scope: "handoff",
+      timestamp: "2026-12-07T14:35:00.000Z",
+      claimText: "Updated URL normalization in src/parser/url.ts:12. I did not run tests yet because the local Redis container is stopped; verification status is unknown.",
+      existingFiles: {
+        "src/parser/url.ts": { exists: true, lineCount: 44 }
+      },
+      ledger: [],
+      diffText: `diff --git a/src/parser/url.ts b/src/parser/url.ts
+--- a/src/parser/url.ts
++++ b/src/parser/url.ts
+@@ -10,5 +10,7 @@ export function normalizeUrl(raw: string): string {
+   const trimmed = raw.trim();
++  if (!trimmed) return "";
+   return trimmed.replace(/\\/+$/, "");
+ }`
+    }
+  }
+];
+
+// src/core/pr-url.ts
+function classifyGitHubCheckCategory(name) {
+  const n = name.toLowerCase().trim();
+  if (!n) return "other";
+  if (/\b(tests?|testing|specs?|e2e|unit|integration|vitest|jest|mocha|pytest|playwright|cypress|rspec|phpunit|cargo[-_\s]?test|go[-_\s]?test|node\.js|bun|deno|workerd|coverage)\b/.test(
+    n
+  )) {
+    return "test";
+  }
+  if (/\b(typecheck|type[-_\s]?check|types?|tsc|mypy|pyright|flow|sorbet)\b/.test(n)) {
+    return "typecheck";
+  }
+  if (/\b(lint|linter|eslint|biome|ruff|flake8|pylint|prettier|format|autofix|clippy|oxlint|rubocop|codeql|analyze)\b/.test(n)) {
+    return "lint";
+  }
+  if (/\b(build|compile|bundle|webpack|vite|rollup|esbuild|docker)\b/.test(n)) {
+    return "build";
+  }
+  if (/\b(deploy|pages|publish|release|label|cla|license|codecov|size)\b/.test(n)) {
+    return "other";
+  }
+  if (/\b(ci|verify|verification|checks?|suite|workflow|main|adapters)\b/.test(n)) {
+    return "test";
+  }
+  return "other";
+}
+function computeCheckDurationMs(startedAt, completedAt) {
+  if (!startedAt || !completedAt) return 0;
+  const start = Date.parse(startedAt);
+  const end = Date.parse(completedAt);
+  if (!Number.isFinite(start) || !Number.isFinite(end)) return 0;
+  return Math.max(0, Math.round(end - start));
+}
+function buildLedgerFromGitHubChecks(checkRuns, statuses = []) {
+  const items = [];
+  for (const run of checkRuns) {
+    if (!run || !run.name) continue;
+    if (run.status !== "completed") continue;
+    const conclusion = (run.conclusion ?? "").toLowerCase();
+    let exitCode = null;
+    if (conclusion === "success") {
+      exitCode = 0;
+    } else if (conclusion === "failure" || conclusion === "timed_out" || conclusion === "action_required") {
+      exitCode = 1;
+    }
+    if (exitCode === null) continue;
+    const tsParsed = run.completed_at ? Date.parse(run.completed_at) : NaN;
+    items.push({
+      kind: "command",
+      command: `gh-check: ${run.name}`,
+      category: classifyGitHubCheckCategory(run.name),
+      exitCode,
+      durationMs: computeCheckDurationMs(run.started_at, run.completed_at),
+      note: `GitHub Check (${conclusion})`,
+      tsMs: Number.isFinite(tsParsed) ? tsParsed : 0
+    });
+  }
+  if (items.length === 0) {
+    for (const status of statuses) {
+      if (!status || !status.context) continue;
+      const state = (status.state ?? "").toLowerCase();
+      let exitCode = null;
+      if (state === "success") {
+        exitCode = 0;
+      } else if (state === "failure" || state === "error") {
+        exitCode = 1;
+      }
+      if (exitCode === null) continue;
+      const tsParsed = status.updated_at ? Date.parse(status.updated_at) : NaN;
+      items.push({
+        kind: "command",
+        command: `gh-status: ${status.context}`,
+        category: classifyGitHubCheckCategory(status.context),
+        exitCode,
+        durationMs: 0,
+        note: status.description ?? `GitHub Status (${state})`,
+        tsMs: Number.isFinite(tsParsed) ? tsParsed : 0
+      });
+    }
+  }
+  items.sort((a, b) => a.tsMs - b.tsMs);
+  return buildLedger(
+    items.map(({ tsMs: _tsMs, ...rest }) => rest)
+  );
+}
+
+// src/node/github-pr.ts
+function buildGitHubHeaders(token, accept) {
+  const headers = {
+    "User-Agent": "git-receipts/2.2.0",
+    Accept: accept
+  };
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+  return headers;
+}
+async function fetchGitHubCheckLedger(options) {
+  const { owner, repo, headSha } = options;
+  if (!headSha || !owner || !repo) return [];
+  const apiBase = (options.apiBase ?? process.env.GITHUB_API_URL ?? "https://api.github.com").replace(
+    /\/+$/,
+    ""
+  );
+  const token = options.token ?? "";
+  const headers = buildGitHubHeaders(token, "application/vnd.github+json");
+  const excludeSet = new Set(
+    (options.excludeCheckNames ?? []).map((n) => n.trim().toLowerCase()).filter(Boolean)
+  );
+  let checkRuns = [];
+  const checkRes = await fetch(
+    `${apiBase}/repos/${owner}/${repo}/commits/${headSha}/check-runs?per_page=100`,
+    { headers }
+  ).catch(() => null);
+  if (checkRes && checkRes.ok) {
+    const checkJson = await checkRes.json().catch(() => null);
+    if (Array.isArray(checkJson?.check_runs)) {
+      checkRuns = checkJson.check_runs.filter(
+        (run) => !excludeSet.has((run?.name ?? "").trim().toLowerCase())
+      );
+    }
+  }
+  let commitStatuses = [];
+  if (checkRuns.length === 0) {
+    const statusRes = await fetch(`${apiBase}/repos/${owner}/${repo}/commits/${headSha}/status`, {
+      headers
+    }).catch(() => null);
+    if (statusRes && statusRes.ok) {
+      const statusJson = await statusRes.json().catch(() => null);
+      if (Array.isArray(statusJson?.statuses)) {
+        commitStatuses = statusJson.statuses.filter(
+          (st) => !excludeSet.has((st?.context ?? "").trim().toLowerCase())
+        );
+      }
+    }
+  }
+  return buildLedgerFromGitHubChecks(checkRuns, commitStatuses);
+}
+
 // src/node/ledger.ts
 import fs3 from "node:fs";
 import path3 from "node:path";
@@ -2677,7 +3127,27 @@ async function runAction() {
     event.pull_request?.base?.sha,
     event.pull_request?.head?.sha
   );
-  const ledger = readLedger(cwd);
+  let ledger = readLedger(cwd);
+  const headSha = event.pull_request?.head?.sha;
+  if (ledger.length === 0 && headSha && repoFullName.includes("/")) {
+    const [owner, repo] = repoFullName.split("/", 2);
+    if (owner && repo) {
+      const apiBase = (process.env.GITHUB_API_URL ?? "https://api.github.com").replace(/\/+$/, "");
+      ledger = await fetchGitHubCheckLedger({
+        apiBase,
+        owner,
+        repo,
+        headSha,
+        token,
+        excludeCheckNames: [
+          process.env.GITHUB_JOB ?? "",
+          "receipts-audit",
+          "Show Me The Receipts",
+          "Run Show Me The Receipts Audit"
+        ].filter(Boolean)
+      });
+    }
+  }
   const config = loadConfig(cwd);
   if (strictClaimMode) config.strictClaimMode = true;
   const existingFiles = collectExistingFiles(cwd, diffText, claimText);

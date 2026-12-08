@@ -8,6 +8,7 @@ import { renderTerminalReceipt } from "../core/renderers/terminal.js";
 import type { ReceiptReport } from "../core/types.js";
 import { loadConfig } from "../node/config.js";
 import { collectExistingFiles, getRepoMetadata } from "../node/git.js";
+import { fetchGitHubCheckLedger } from "../node/github-pr.js";
 import { readLedger } from "../node/ledger.js";
 
 interface GitHubEventPayload {
@@ -165,7 +166,27 @@ async function runAction(): Promise<void> {
     event.pull_request?.head?.sha,
   );
 
-  const ledger = readLedger(cwd);
+  let ledger = readLedger(cwd);
+  const headSha = event.pull_request?.head?.sha;
+  if (ledger.length === 0 && headSha && repoFullName.includes("/")) {
+    const [owner, repo] = repoFullName.split("/", 2);
+    if (owner && repo) {
+      const apiBase = (process.env.GITHUB_API_URL ?? "https://api.github.com").replace(/\/+$/, "");
+      ledger = await fetchGitHubCheckLedger({
+        apiBase,
+        owner,
+        repo,
+        headSha,
+        token,
+        excludeCheckNames: [
+          process.env.GITHUB_JOB ?? "",
+          "receipts-audit",
+          "Show Me The Receipts",
+          "Run Show Me The Receipts Audit",
+        ].filter(Boolean),
+      });
+    }
+  }
   const config = loadConfig(cwd);
   if (strictClaimMode) config.strictClaimMode = true;
   const existingFiles = collectExistingFiles(cwd, diffText, claimText);
