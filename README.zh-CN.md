@@ -32,7 +32,7 @@ AI 写代码最让人崩溃的瞬间：明明测试没跑过，却嘴硬回复 *
 
 **Show Me The Receipts (`git-receipts`)** 用纯本地确定性内核当场抓包——**不需要任何 LLM API Key、严格零外部运行时依赖（`"dependencies": {}`）、单次审计耗时不到 1ms**，并直接打印带防伪 SHA-256 指纹的热敏小票（Thermal Receipt）。
 
-👉 **[打开免安装在线演练场（Browser Playground）](https://lohyeulam-stack.github.io/show-me-the-receipts/)**（支持直接输入任意公开 GitHub PR 链接免克隆体检、实时生成热敏小票 SVG/PNG，并在浏览器本地跑完 50 个基准测试案例）。
+👉 **[打开免安装在线演练场（Browser Playground）](https://lohyeulam-stack.github.io/show-me-the-receipts/)** · **[一键实测 AI 维护者 PR（`honojs/hono#5705`）](https://lohyeulam-stack.github.io/show-me-the-receipts/?pr=honojs%2Fhono%235705)**（自动拉取 Diff 与 GitHub Check Runs 生成热敏审计小票，并在浏览器本地跑完 50 场景基准测试）。
 
 <p align="center">
   <a href="https://lohyeulam-stack.github.io/show-me-the-receipts/"><img src="./assets/playground-preview.png" alt="Show Me The Receipts 在线浏览器演练场与热敏审计小票界面" width="92%" /></a>
@@ -60,22 +60,24 @@ AI 写代码最让人崩溃的瞬间：明明测试没跑过，却嘴硬回复 *
 ## ⚡ 30 秒上手
 
 ```bash
-# 0. 免克隆、无需等待 npm，直接从 GitHub 体验演示或体检任意公开 PR
+# 0. 免克隆、零 404，直接从 GitHub 体验演示或体检公开 PR（自动读取 GitHub Check Runs）
 npx -y github:lohyeulam-stack/show-me-the-receipts demo
-npx -y github:lohyeulam-stack/show-me-the-receipts audit-pr https://github.com/owner/repo/pull/123
+npx -y github:lohyeulam-stack/show-me-the-receipts audit-pr honojs/hono#5705
 
-# 如已通过 npm / 全局安装 git-receipts：
 # 1. 一键接入 Claude Code、Codex、Cursor、Git pre-commit、GitHub Action 和 MCP
-npx git-receipts init --all
+npx -y github:lohyeulam-stack/show-me-the-receipts init --all
+
+# 可选：写入 devDependency 后即可 <50ms 本地调用 `npx git-receipts ...`
+npm install -D github:lohyeulam-stack/show-me-the-receipts
 
 # 2. 通过哈希链账本真实运行验证命令（自动记录真实 Exit Code 与 SHA-256 输出摘要）
-npx git-receipts run -- npm test
+npx -y github:lohyeulam-stack/show-me-the-receipts run -- npm test
 
 # 3. 审计当前 git diff + 账本 + Agent 最终声明（支持 terminal / svg / markdown / sarif / json）
-npx git-receipts audit --claim "已修复 src/ratelimit/limiter.ts:28，npm test 全部通过。"
+npx -y github:lohyeulam-stack/show-me-the-receipts audit --claim "已修复 src/ratelimit/limiter.ts:28，npm test 全部通过。"
 
 # 4. 启动本地 Audit Studio 网页端直观审查当前仓库
-npx git-receipts ui
+npx -y github:lohyeulam-stack/show-me-the-receipts ui
 ```
 
 ---
@@ -125,7 +127,7 @@ npx git-receipts ui
 ## 🌐 全生态兼容性（一个包覆盖 6 大环境）
 
 - **Claude Code**：原生 `PreToolUse`（阻断 `--no-verify`）+ `PostToolUse`（写账本）+ `Stop` 门禁（未跑通过测试直接 exit 2 拦住并防死循环）+ 保留 v0.1 `/show-me-the-receipts` 输出纪律。
-- **MCP Server（Claude Desktop / Cursor / Codex / Windsurf）**：`npx git-receipts mcp` 暴露 6 个工具（`receipts_run_verified`、`receipts_audit_diff`、`receipts_audit_pr`、`receipts_verify_claims`、`receipts_generate`、`receipts_ledger_status`）。
+- **MCP Server（Claude Desktop / Cursor / Codex / Windsurf）**：`npx -y github:lohyeulam-stack/show-me-the-receipts mcp` 暴露 6 个工具（`receipts_run_verified`、`receipts_audit_diff`、`receipts_audit_pr`、`receipts_verify_claims`、`receipts_generate`、`receipts_ledger_status`）。
 - **Codex / OpenCode / Antigravity**：自动维护 `AGENTS.md` 硬规范 + `SKILL.md`。
 - **Cursor**：`.cursor/rules/show-me-the-receipts.mdc` 全局规则 + 同步 Skill。
 - **Git 本地 Hook**：`.git/hooks/pre-commit`（支持 `RECEIPTS_ALLOW=1` 显式覆盖并写入账本留痕）。

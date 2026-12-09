@@ -33,7 +33,7 @@ AI coding agents love saying *"✅ All tests pass, ready for production!"* right
 
 **Show Me The Receipts (`git-receipts`)** stops that deterministically — with **zero LLM API keys, zero runtime dependencies (`"dependencies": {}`), and <1ms per audit**.
 
-👉 **[Try the Zero-Install Browser Playground](https://lohyeulam-stack.github.io/show-me-the-receipts/)** (paste any public GitHub PR URL, test custom diffs, or run the 50-case benchmark right in your browser).
+👉 **[Try the Zero-Install Browser Playground](https://lohyeulam-stack.github.io/show-me-the-receipts/)** · **[1-Click Audit an AI-Maintainer PR (`honojs/hono#5705`)](https://lohyeulam-stack.github.io/show-me-the-receipts/?pr=honojs%2Fhono%235705)** (hydrates real diff + GitHub Check Runs into a thermal receipt in your browser).
 
 <p align="center">
   <a href="https://lohyeulam-stack.github.io/show-me-the-receipts/"><img src="./assets/playground-preview.png" alt="Show Me The Receipts Browser Playground with live PR URL auditor and thermal receipt SVG generator" width="92%" /></a>
@@ -61,22 +61,24 @@ AI coding agents love saying *"✅ All tests pass, ready for production!"* right
 ## ⚡ 30-Second Quickstart
 
 ```bash
-# 0. Run immediately from GitHub without cloning or npm setup
+# 0. Run immediately from GitHub without cloning or npm registry setup (zero 404s)
 npx -y github:lohyeulam-stack/show-me-the-receipts demo
-npx -y github:lohyeulam-stack/show-me-the-receipts audit-pr https://github.com/owner/repo/pull/123
+npx -y github:lohyeulam-stack/show-me-the-receipts audit-pr honojs/hono#5705
 
-# Or once installed from npm / globally as `git-receipts`:
 # 1. Install hooks & rules across Claude Code, Codex, Cursor, Git, CI & MCP
-npx git-receipts init --all
+npx -y github:lohyeulam-stack/show-me-the-receipts init --all
+
+# Optional: add as devDependency for <50ms local `npx git-receipts` hook execution
+npm install -D github:lohyeulam-stack/show-me-the-receipts
 
 # 2. Run verification commands through the cryptographic hash-chained ledger
-npx git-receipts run -- npm test
+npx -y github:lohyeulam-stack/show-me-the-receipts run -- npm test
 
 # 3. Audit your git diff + ledger + final claim (outputs Terminal, SVG, Markdown, SARIF, or JSON)
-npx git-receipts audit --claim "Fixed rate limiter in src/ratelimit/limiter.ts:28; npm test passed."
+npx -y github:lohyeulam-stack/show-me-the-receipts audit --claim "Fixed rate limiter in src/ratelimit/limiter.ts:28; npm test passed."
 
 # 4. Launch the Local Audit Studio web UI for your repository
-npx git-receipts ui
+npx -y github:lohyeulam-stack/show-me-the-receipts ui
 ```
 
 ---
@@ -144,12 +146,12 @@ Explore the anonymized interactive report at **[lohyeulam-stack.github.io/show-m
 
 | Runtime / Platform | Integration Mechanism | Setup Command |
 | :--- | :--- | :--- |
-| **Claude Code** | `PreToolUse` (bypass guard) + `PostToolUse` (ledger) + `Stop` gate + `SessionStart` always-on discipline + `/show-me-the-receipts` | `npx git-receipts init --claude` or `claude plugin marketplace add lohyeulam-stack/show-me-the-receipts` |
-| **MCP Server** (Claude Desktop, Cursor, Codex, Windsurf) | Zero-dep stdio JSON-RPC 2.0 server with 6 tools (`receipts_run_verified`, `receipts_audit_diff`, `receipts_audit_pr`, `receipts_verify_claims`, `receipts_generate`, `receipts_ledger_status`) | `npx git-receipts init --mcp` (or `npx git-receipts mcp`) |
-| **OpenAI Codex / OpenCode / Antigravity** | `AGENTS.md` verification block + `skills/show-me-the-receipts/SKILL.md` | `npx git-receipts init --codex` |
-| **Cursor** | Always-apply `.cursor/rules/show-me-the-receipts.mdc` + synced `.cursor/skills/` | `npx git-receipts init --cursor` |
-| **Git Local Hook** | Staged diff gate in `.git/hooks/pre-commit` (supports explicit `RECEIPTS_ALLOW=1` override logged to ledger) | `npx git-receipts init --git` |
-| **GitHub Actions CI** | Self-contained `action/index.mjs` (`node20`) posting idempotent PR receipt comments + SARIF 2.1.0 | `uses: lohyeulam-stack/show-me-the-receipts@v2` |
+| **Claude Code** | `PreToolUse` (bypass guard) + `PostToolUse` (ledger) + `Stop` gate + `SessionStart` always-on discipline + `/show-me-the-receipts` | `npx -y github:lohyeulam-stack/show-me-the-receipts init --claude` or `claude plugin marketplace add lohyeulam-stack/show-me-the-receipts` |
+| **MCP Server** (Claude Desktop, Cursor, Codex, Windsurf) | Zero-dep stdio JSON-RPC 2.0 server with 6 tools (`receipts_run_verified`, `receipts_audit_diff`, `receipts_audit_pr`, `receipts_verify_claims`, `receipts_generate`, `receipts_ledger_status`) | `npx -y github:lohyeulam-stack/show-me-the-receipts init --mcp` (or `... mcp`) |
+| **OpenAI Codex / OpenCode / Antigravity** | `AGENTS.md` verification block + `skills/show-me-the-receipts/SKILL.md` | `npx -y github:lohyeulam-stack/show-me-the-receipts init --codex` |
+| **Cursor** | Always-apply `.cursor/rules/show-me-the-receipts.mdc` + synced `.cursor/skills/` | `npx -y github:lohyeulam-stack/show-me-the-receipts init --cursor` |
+| **Git Local Hook** | Staged diff gate in `.git/hooks/pre-commit` (supports explicit `RECEIPTS_ALLOW=1` override logged to ledger) | `npx -y github:lohyeulam-stack/show-me-the-receipts init --git` |
+| **GitHub Actions CI** | Self-contained `action/index.mjs` (`node20`) hydrating PR Check Runs + posting idempotent PR receipt comments & SARIF 2.1.0 | `uses: lohyeulam-stack/show-me-the-receipts@v2` |
 
 ---
 
