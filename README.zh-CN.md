@@ -1,12 +1,12 @@
 <p align="center"><img src="./logo.svg" alt="Show Me The Receipts —— 拿证据来：AI 编程防撒谎与确定性交付验证门禁" width="128" /></p>
 
-<h1 align="center">Show Me The Receipts（拿证据来 v2.2）</h1>
+<h1 align="center">Show Me The Receipts（拿证据来 v2.3）</h1>
 
 <p align="center"><strong>Receipts, not vibes. 零运行时依赖、毫秒级确定性的 AI 编程防撒谎与 Proof-of-Work 交付凭证引擎。</strong></p>
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License"></a>
-  <a href="https://github.com/lohyeulam-stack/show-me-the-receipts/releases"><img src="https://img.shields.io/badge/release-v2.2.0-166534" alt="Release v2.2.0"></a>
+  <a href="https://github.com/lohyeulam-stack/show-me-the-receipts/releases"><img src="https://img.shields.io/badge/release-v2.3.0-166534" alt="Release v2.3.0"></a>
   <a href="package.json"><img src="https://img.shields.io/badge/dependencies-0-brightgreen" alt="零运行时依赖"></a>
   <a href="https://lohyeulam-stack.github.io/show-me-the-receipts/"><img src="https://img.shields.io/badge/在线体验-Browser%20Playground-245740" alt="交互式 Playground"></a>
   <a href="https://lohyeulam-stack.github.io/show-me-the-receipts/study.html"><img src="https://img.shields.io/badge/实证研究-60%20真实%20PR-1f2924" alt="60-PR Field Study"></a>

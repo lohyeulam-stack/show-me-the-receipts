@@ -2920,7 +2920,7 @@ function buildLedgerFromGitHubChecks(checkRuns, statuses = []) {
 // src/node/github-pr.ts
 function buildGitHubHeaders(token, accept) {
   const headers = {
-    "User-Agent": "git-receipts/2.2.0",
+    "User-Agent": "git-receipts/2.3.0",
     Accept: accept
   };
   if (token) {

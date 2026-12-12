@@ -24,7 +24,7 @@ import { clearLedger, readLedger, recordCommand, verifyLedgerFile } from "./node
 import { startMcpServer } from "./node/mcp-server.js";
 import { startUiServer } from "./node/ui-server.js";
 
-const VERSION = "2.2.0";
+const VERSION = "2.3.0";
 
 function printHelp(): void {
   console.log(`Show Me The Receipts (git-receipts v${VERSION})

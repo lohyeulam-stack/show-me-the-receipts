@@ -39,7 +39,7 @@ export interface FetchGitHubCheckLedgerOptions {
 
 function buildGitHubHeaders(token: string, accept: string): Record<string, string> {
   const headers: Record<string, string> = {
-    "User-Agent": "git-receipts/2.2.0",
+    "User-Agent": "git-receipts/2.3.0",
     Accept: accept,
   };
   if (token) {

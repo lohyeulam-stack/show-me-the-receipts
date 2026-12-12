@@ -2,6 +2,15 @@
 
 All notable changes to **Show Me The Receipts (`git-receipts`)** are documented here.
 
+## [2.3.0] - 2026-12-13
+
+### Added
+- **GitHub Check-Runs & Commit-Status CI Ledger Hydration**: `audit-pr`, MCP `receipts_audit_pr`, `action/index.mjs`, and the Browser Playground (`docs/index.html`) now automatically convert completed GitHub Check Runs (and legacy Commit Statuses) into hash-chained `LedgerEntry` receipts via `fetchGitHubCheckLedger` (`src/core/pr-url.ts`, `src/node/github-pr.ts`, `src/action/github-action.ts`), preventing false `SMR-001` alarms on CI-verified PRs while still catching red checks.
+- **1-Click Live Playground PR Demos & Deep Links**: Added 1-click sample PR buttons (`honojs/hono#5705`, `vitest-dev/vitest#12226`), `Copy ?pr= Link`, and a Browser Playground link inside GitHub Action PR comments (`src/core/renderers/markdown.ts`).
+
+### Fixed
+- **Zero-404 Onboarding Across `init --all`, Hooks & Docs**: Replaced failing `npx --no-install git-receipts` calls and foreign `./dist/cli.js` hook collisions with local-binary-first / `npx -y github:lohyeulam-stack/show-me-the-receipts` resolution across `src/node/init.ts`, `INSTALL.md`, `README.md`, `README.zh-CN.md`, and Playground Tab 3 (24/24 tests passing).
+
 ## [2.2.0] - 2026-12-07
 
 ### Added
