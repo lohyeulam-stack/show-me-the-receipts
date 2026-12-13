@@ -139,4 +139,19 @@ test("Real-world false-positive regression guards hardened in v2.2.0", () => {
   assertRuleFires("SMR-006", {
     diffText: `diff --git a/src/title.ts b/src/title.ts\n--- a/src/title.ts\n+++ b/src/title.ts\n@@ -1,1 +1,2 @@\n+// Temporary workaround for legacy caller mismatch.\n+/* eslint-disable */`,
   });
+
+  // 5. Promise .catch(() => {}) & lazy-comment/blank-padded multi-line catch/except fire SMR-007;
+  // explicit fallback returns (.catch(() => null)) and substantive rationale comments stay clean
+  assertRuleFires("SMR-007", {
+    diffText: `diff --git a/src/sync.ts b/src/sync.ts\n--- a/src/sync.ts\n+++ b/src/sync.ts\n@@ -1,1 +1,2 @@\n+await saveAudit().catch(() => {});`,
+  });
+  assertRuleFires("SMR-007", {
+    diffText: `diff --git a/src/sync.ts b/src/sync.ts\n--- a/src/sync.ts\n+++ b/src/sync.ts\n@@ -1,1 +1,4 @@\n+try { save(); } catch (err) {\n+  // ignore\n+}`,
+  });
+  assertRuleFires("SMR-007", {
+    diffText: `diff --git a/src/sync.py b/src/sync.py\n--- a/src/sync.py\n+++ b/src/sync.py\n@@ -1,1 +1,4 @@\n+try:\n+    save()\n+except Exception:\n+    # ignore\n+    pass`,
+  });
+  assertClean({
+    diffText: `diff --git a/src/sync.ts b/src/sync.ts\n--- a/src/sync.ts\n+++ b/src/sync.ts\n@@ -1,1 +1,4 @@\n+const data = await fetchJson().catch(() => null);\n+try { closeSession(); } catch {\n+  // No active session socket to write cleanup frame to.\n+}`,
+  });
 });

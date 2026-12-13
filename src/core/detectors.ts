@@ -819,6 +819,47 @@ function hasIntentionalIgnoreComment(comments: string[]): boolean {
   return comments.some((c) => /intentionally\s+ignor|safe\s+to\s+ignore|expected\s+when\s+missing|no-op\s+fallback/i.test(c));
 }
 
+function isSubstantiveRationaleComment(comments: string[]): boolean {
+  for (const c of comments) {
+    const cleaned = c.replace(/^\/\*\*?|\*\/$|^\/\/|^#/g, "").trim();
+    if (!cleaned) continue;
+    if (/^(?:ignore(?:\s+err(?:or)?)?|swallow|no-?op|pass|todo|fixme|noop)\.?$/i.test(cleaned)) {
+      continue;
+    }
+    if (cleaned.length >= 12 && cleaned.split(/\s+/).length >= 3) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function findNextBodyCodeLine(
+  added: ReturnType<typeof lexAddedLines>,
+  startIdx: number,
+  maxGapLines = 3,
+): { idx: number; item: ReturnType<typeof lexAddedLines>[number] } | null {
+  const limit = Math.min(added.length, startIdx + 1 + maxGapLines);
+  for (let j = startIdx + 1; j < limit; j++) {
+    const candidate = added[j]!;
+    if (candidate.lexed.code.trim() === "") {
+      if (
+        hasIntentionalIgnoreComment(candidate.lexed.allComments) ||
+        isSubstantiveRationaleComment(candidate.lexed.allComments)
+      ) {
+        return null;
+      }
+      continue;
+    }
+    return { idx: j, item: candidate };
+  }
+  return null;
+}
+
+const EMPTY_PROMISE_CATCH_SINGLE_RE =
+  /\.catch\s*\(\s*(?:(?:async\s*)?(?:\([^)]*\)|[A-Za-z_$][\w$]*)\s*=>\s*\{\s*\}|(?:async\s*)?function\s*\([^)]*\)\s*\{\s*\})\s*\)/;
+const EMPTY_PROMISE_CATCH_OPEN_RE =
+  /\.catch\s*\(\s*(?:(?:async\s*)?(?:\([^)]*\)|[A-Za-z_$][\w$]*)\s*=>\s*\{|(?:async\s*)?function\s*\([^)]*\)\s*\{)\s*$/;
+
 function detectSwallowedErrors(ctx: DetectorContext): Finding[] {
   const findings: Finding[] = [];
   for (const file of ctx.diffFiles) {
@@ -836,8 +877,8 @@ function detectSwallowedErrors(ctx: DetectorContext): Finding[] {
       if (hasIntentionalIgnoreComment(lexed.allComments)) continue;
 
       if (lang === "ts" || lang === "js" || lang === "java") {
-        // Single-line empty catch: catch {} / catch (e) {} / } catch (e) { /* comment */ }
-        if (/\bcatch\s*(?:\([^)]*\))?\s*\{\s*\}/.test(code)) {
+        // Single-line empty catch or empty promise .catch(() => {})
+        if (/\bcatch\s*(?:\([^)]*\))?\s*\{\s*\}/.test(code) || EMPTY_PROMISE_CATCH_SINGLE_RE.test(code)) {
           findings.push({
             ruleId: "SMR-007",
             title: RULES_CATALOG["SMR-007"].name,
@@ -851,19 +892,23 @@ function detectSwallowedErrors(ctx: DetectorContext): Finding[] {
           });
           continue;
         }
-        // Multi-line empty catch
-        if (/\bcatch\s*(?:\([^)]*\))?\s*\{\s*$/.test(code) && idx + 1 < added.length) {
-          const nextLexed = added[idx + 1]!.lexed;
-          if (nextLexed.code.trim() === "}" && !hasIntentionalIgnoreComment(nextLexed.allComments)) {
+        // Multi-line empty catch or multi-line empty .catch(() => {\n})
+        const isCatchOpen = /\bcatch\s*(?:\([^)]*\))?\s*\{\s*$/.test(code);
+        const isPromiseOpen = EMPTY_PROMISE_CATCH_OPEN_RE.test(code);
+        if (isCatchOpen || isPromiseOpen) {
+          const next = findNextBodyCodeLine(added, idx);
+          const nextCode = next?.item.lexed.code.trim() ?? "";
+          const closesEmpty = isCatchOpen ? nextCode === "}" : /^\}\s*\)\s*;?$/.test(nextCode);
+          if (next && closesEmpty && !hasIntentionalIgnoreComment(next.item.lexed.allComments)) {
             findings.push({
               ruleId: "SMR-007",
               title: RULES_CATALOG["SMR-007"].name,
               severity: "high",
               file: file.path,
               line: item.line,
-              snippet: `${item.content.trim()} ${added[idx + 1]!.content.trim()}`,
+              snippet: `${item.content.trim()} ${next.item.content.trim()}`,
               message: `Empty multi-line \`catch\` block swallows errors at ${file.path}:${item.line}.`,
-              evidence: `${file.path}:${item.line}-${added[idx + 1]!.line}`,
+              evidence: `${file.path}:${item.line}-${next.item.line}`,
               remediation: RULES_CATALOG["SMR-007"].fixHint,
             });
             continue;
@@ -901,11 +946,13 @@ function detectSwallowedErrors(ctx: DetectorContext): Finding[] {
             evidence: item.content.trim(),
             remediation: RULES_CATALOG["SMR-007"].fixHint,
           });
-        } else if (/^\s*except\b[^:]*:\s*$/.test(code) && idx + 1 < added.length) {
-          const nextLexed = added[idx + 1]!.lexed;
+        } else if (/^\s*except\b[^:]*:\s*$/.test(code)) {
+          const next = findNextBodyCodeLine(added, idx);
+          const nextCode = next?.item.lexed.code.trim() ?? "";
           if (
-            (nextLexed.code.trim() === "pass" || nextLexed.code.trim() === "...") &&
-            !hasIntentionalIgnoreComment(nextLexed.allComments)
+            next &&
+            (nextCode === "pass" || nextCode === "...") &&
+            !hasIntentionalIgnoreComment(next.item.lexed.allComments)
           ) {
             findings.push({
               ruleId: "SMR-007",
@@ -913,7 +960,7 @@ function detectSwallowedErrors(ctx: DetectorContext): Finding[] {
               severity: "high",
               file: file.path,
               line: item.line,
-              snippet: `${item.content.trim()} / ${added[idx + 1]!.content.trim()}`,
+              snippet: `${item.content.trim()} / ${next.item.content.trim()}`,
               message: `Python \`except\` block silently passes at ${file.path}:${item.line}.`,
               evidence: `${file.path}:${item.line}`,
               remediation: RULES_CATALOG["SMR-007"].fixHint,
