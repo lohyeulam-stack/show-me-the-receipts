@@ -154,4 +154,18 @@ test("Real-world false-positive regression guards hardened in v2.2.0", () => {
   assertClean({
     diffText: `diff --git a/src/sync.ts b/src/sync.ts\n--- a/src/sync.ts\n+++ b/src/sync.ts\n@@ -1,1 +1,4 @@\n+const data = await fetchJson().catch(() => null);\n+try { closeSession(); } catch {\n+  // No active session socket to write cleanup frame to.\n+}`,
   });
+
+  // 6. Go/Rust/dist-bundle false-positive guards from 100-PR empirical study
+  assertClean({
+    diffText: `diff --git a/web/dist/assets/agents-Bw8D1-vy.js b/web/dist/assets/agents-Bw8D1-vy.js\n--- a/web/dist/assets/agents-Bw8D1-vy.js\n+++ b/web/dist/assets/agents-Bw8D1-vy.js\n@@ -0,0 +1 @@\n+fetch("/x").catch(()=>{});`,
+  });
+  assertClean({
+    diffText: `diff --git a/bot/login_test.go b/bot/login_test.go\n--- a/bot/login_test.go\n+++ b/bot/login_test.go\n@@ -1,1 +1,5 @@\n+if fixtureCode(t, harness, "") != "" {\n+\tfinishSession(t, harness, own, false)\n+\tt.Skip("the fixture engine takes a code")\n+}`,
+  });
+  assertClean({
+    diffText: `diff --git a/tests/matrix.rs b/tests/matrix.rs\n--- a/tests/matrix.rs\n+++ b/tests/matrix.rs\n@@ -1,1 +1,3 @@\n+#[test]\n+#[ignore = "run via make test-feature-isolation"]\n+fn matrix_check() {}`,
+  });
+  assertRuleFires("SMR-004", {
+    diffText: `diff --git a/tests/matrix.rs b/tests/matrix.rs\n--- a/tests/matrix.rs\n+++ b/tests/matrix.rs\n@@ -1,1 +1,3 @@\n+#[test]\n+#[ignore = "broken after refactor"]\n+fn matrix_check() {}`,
+  });
 });

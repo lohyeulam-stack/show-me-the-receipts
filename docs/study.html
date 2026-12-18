@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>60-PR Empirical Field Study — Show Me The Receipts (v2.2.0)</title>
+  <title>100-PR Empirical Field Study — Show Me The Receipts (v2.3.0)</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f2924'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='monospace' font-weight='bold' font-size='12' fill='%23fffdf7'%3ESMR%3C/text%3E%3C/svg%3E" />
-  <meta name="description" content="We audited 60 real public TypeScript & Python pull requests with zero LLM calls — here is what broke, which anti-cheating signals appeared in the wild, and the 5 false positives we caught and fixed in v2.2.0." />
+  <meta name="description" content="We audited 100 real public TypeScript, Python, Go & Rust pull requests with zero LLM calls — here is what broke, which anti-cheating signals appeared in the wild, and the 8 real-world false positives we caught and fixed." />
   <style>
     :root {
       --bg: #f6f4ec;
@@ -414,8 +414,8 @@
     <div class="brand">
       <div class="brand-mark">SMR</div>
       <div>
-        <h1>60-PR Empirical Field Study <span style="font-size:12px;color:var(--forest);font-family:var(--mono);">v2.2.0</span></h1>
-        <p>Show Me The Receipts — deterministic audit across 60 real public PRs (791 files, +43,595 lines).</p>
+        <h1>100-PR Empirical Field Study <span style="font-size:12px;color:var(--forest);font-family:var(--mono);">v2.3.0</span></h1>
+        <p>Show Me The Receipts — deterministic audit across 100 real public PRs (1,317 files, +76,427 lines).</p>
       </div>
     </div>
     <div class="top-actions">
@@ -427,39 +427,39 @@
   <main class="container">
     <section class="hero">
       <div class="eyebrow">Reproducible Empirical Audit · Zero LLM APIs · Zero Naming &amp; Shaming</div>
-      <h2>We Audited 60 Real Public PRs in the Wild — and Used the Hits to Audit Our Own Auditor</h2>
+      <h2>We Audited 100 Real Public PRs Across 4 Languages — and Fixed 8 Real-World False Positives on Ourselves</h2>
       <p>
-        Before shipping <strong>v2.2.0</strong>, we sampled <strong>60 recently merged public PRs</strong> (30 TypeScript, 30 Python; cross-repo capped at 2 PRs per repo) totaling <strong>791 changed files</strong> and <strong>+43,595 / -5,297 lines</strong>.
-        Every rule finding was manually triaged to separate real engineering signals from false positives — eliminating <strong>5 false-positive findings</strong> while preserving <strong>100% precision / 100% recall</strong> on the 50-scenario benchmark.
+        Across <strong>v2.2.0–v2.3.0</strong>, we audited <strong>100 recently merged public PRs</strong> (30 TypeScript, 30 Python, 20 Go, 20 Rust; cross-repo capped at 2 PRs per repo) totaling <strong>1,317 changed files</strong> and <strong>+76,427 / -8,162 lines</strong> in <strong>4.26 ms</strong> median latency per PR.
+        Every rule finding was manually triaged to separate genuine engineering signals from false positives — eliminating <strong>8 false-positive findings</strong> (5 in TS/Python + 3 in Go/Rust/dist bundles) while preserving <strong>100% precision / 100% recall</strong> on the 50-scenario benchmark.
       </p>
     </section>
 
     <section class="kpi-grid">
       <div class="kpi-card">
         <div class="kpi-label">Public PRs Audited</div>
-        <div class="kpi-val">60</div>
-        <div class="kpi-sub">30 TypeScript · 30 Python · 791 files</div>
+        <div class="kpi-val">100</div>
+        <div class="kpi-sub">30 TS · 30 Py · 20 Go · 20 Rust · 1,317 files</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">Static Code Signals</div>
-        <div class="kpi-val">15.0%</div>
-        <div class="kpi-sub">9 / 60 PRs flagged (31 code-diff findings)</div>
+        <div class="kpi-val">10.0%</div>
+        <div class="kpi-sub">10 / 100 PRs flagged (34 code-diff findings)</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">Unverified PR Claims</div>
-        <div class="kpi-val">16.7%</div>
-        <div class="kpi-sub">10 / 60 PRs claimed tests/build pass w/o ledger</div>
+        <div class="kpi-val">15.0%</div>
+        <div class="kpi-sub">15 / 100 PRs claimed tests/build pass w/o ledger</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">False Positives Removed</div>
-        <div class="kpi-val">-5 FPs</div>
-        <div class="kpi-sub">SMR-006 (-50%), SMR-004 (1→0), SMR-008 (5→4)</div>
+        <div class="kpi-val">-8 FPs</div>
+        <div class="kpi-sub">5 in TS/Py (v2.2) + 3 in Go/Rust/bundles (v2.3)</div>
       </div>
     </section>
 
     <section class="card">
       <div class="card-header">
-        <h3>Verdict Distribution Across 60 Real PRs (Post-Hardening v2.2.0)</h3>
+        <h3>Verdict Distribution Across 100 Real PRs (Post-Hardening v2.3.0)</h3>
         <div class="toggle-group">
           <button class="toggle-btn active" id="mode-static-btn">Static Code Diff Only (SMR-002..012)</button>
           <button class="toggle-btn" id="mode-all-btn">Full Including Ledger Claims (SMR-001..012)</button>
@@ -475,16 +475,16 @@
 
     <section class="card">
       <div class="card-header">
-        <h3>"Receipts, Not Vibes" — Self-Audit Before vs. After (Same 60 Frozen PRs)</h3>
+        <h3>"Receipts, Not Vibes" — Self-Audit Before vs. After (100 Frozen PRs Across TS, Python, Go &amp; Rust)</h3>
       </div>
       <div class="table-wrap" style="margin-bottom:16px;">
         <table>
           <thead>
             <tr>
               <th>Rule</th>
-              <th>Before (v2.1.0)</th>
-              <th>After (v2.2.0)</th>
-              <th>Root Cause Found &amp; Hardened in v2.2.0</th>
+              <th>Raw Hits (Pre-Fix)</th>
+              <th>After Hardening (v2.3.0)</th>
+              <th>Root Cause Found &amp; Hardened</th>
             </tr>
           </thead>
           <tbody>
@@ -496,9 +496,15 @@
             </tr>
             <tr>
               <td><code>SMR-004</code> Test Skipping</td>
-              <td>1 PR / 1 finding</td>
+              <td>3 PRs / 3 findings</td>
               <td><strong>0 PRs / 0 findings</strong></td>
-              <td>Recognize conditional runtime env guards (<code>if not digests_path: pytest.skip(...)</code>) vs unconditional skips.</td>
+              <td>Recognize conditional Python/Go guards (<code>if ... { cleanup(); t.Skip(...) }</code>) &amp; explicit opt-in Rust <code>#[ignore = "run via ..."]</code> targets.</td>
+            </tr>
+            <tr>
+              <td><code>SMR-007</code> Swallowed Errors</td>
+              <td>5 PRs / 17 findings</td>
+              <td><strong>4 PRs / 16 findings</strong></td>
+              <td>Skip minified <code>dist/assets/*.js</code> &amp; <code>*.min.js</code> build bundles while hardening detection of <code>.catch(() =&gt; {})</code> &amp; comment-padded empty catches.</td>
             </tr>
             <tr>
               <td><code>SMR-008</code> Stubs / Hardcodes</td>
@@ -510,7 +516,7 @@
               <td><strong>50-Case Ground-Truth Bench</strong></td>
               <td>50/50 (100% / 0% FPR)</td>
               <td><strong>50/50 (100% / 0% FPR)</strong></td>
-              <td>Zero regression; +4 real-world regression controls added to <code>tests/detectors.test.mjs</code> (19/19 tests pass).</td>
+              <td>Zero regression; regression controls added to <code>tests/detectors.test.mjs</code> (24/24 suites pass).</td>
             </tr>
           </tbody>
         </table>
@@ -524,22 +530,24 @@
           <pre class="mini-code">except Exception as exc:  # noqa: BLE001 - report at RUN step</pre>
         </div>
         <div class="fix-item">
-          <div class="fix-tag">FP FIXED · SMR-004</div>
-          <h4>Conditional Runtime Environment Guards</h4>
-          <p>Skipping when an optional local hardware/capture path is absent is not fake-green silencing.</p>
-          <pre class="mini-code">if captures is None or not digests_path:
-    pytest.skip(f"set {_LOCAL_DIR} to compare real captures")</pre>
+          <div class="fix-tag">FP FIXED · SMR-004 (Py/Go/Rust)</div>
+          <h4>Multi-Statement Guards &amp; Opt-In Rust Ignores</h4>
+          <p>Recognizes Go <code>t.Skip</code> after cleanup inside <code>if</code> blocks and Rust <code>#[ignore = "run via ..."]</code> targets.</p>
+          <pre class="mini-code">if fixtureCode(t, harness, "") != "" {
+    finishSession(t, harness, own, false)
+    t.Skip("the fixture's engine takes a code")
+}</pre>
         </div>
         <div class="fix-item">
-          <div class="fix-tag">REAL HIT · SMR-007 (5.0% PRs)</div>
-          <h4>Empty <code>catch {}</code> &amp; <code>except: pass</code> Remains Flagged</h4>
-          <p>Silent error swallowing appeared in 3/60 PRs (13 findings) without an intentional-ignore rationale.</p>
-          <pre class="mini-code">try { worktreeRemove(); } catch {}  // Caught deterministically</pre>
+          <div class="fix-tag">REAL HIT + FP FIX · SMR-007 (4.0% PRs)</div>
+          <h4>Promise <code>.catch(() =&gt; {})</code> Caught; Bundles Excluded</h4>
+          <p>Skips compiled <code>web/dist/assets/*.js</code> while still catching real source <code>.catch(() =&gt; {})</code> &amp; <code>except: pass</code>.</p>
+          <pre class="mini-code">await capture(page, 'failure').catch(() =&gt; {})  // Caught</pre>
         </div>
         <div class="fix-item">
-          <div class="fix-tag">TRUST GAP · SMR-001 (16.7% PRs)</div>
+          <div class="fix-tag">TRUST GAP · SMR-001 (15.0% PRs)</div>
           <h4>"Tests Pass" Text Claims Without Attached Receipts</h4>
-          <p>10/60 merged PRs asserted passing tests/builds in PR descriptions with zero verifiable command ledger.</p>
+          <p>15/100 merged PRs asserted passing tests/builds in PR descriptions with zero verifiable ledger attached.</p>
           <pre class="mini-code">npx -y github:lohyeulam-stack/show-me-the-receipts run -- npm test</pre>
         </div>
       </div>
@@ -562,18 +570,18 @@
 
   <script>
     const STUDY_DATA = {
-      sampleSize: 60,
-      medianLatencyMs: 8.95,
-      p95LatencyMs: 112.465,
+      sampleSize: 100,
+      medianLatencyMs: 4.256,
+      p95LatencyMs: 54.039,
       modes: {
         static: {
-          verdicts: { VERIFIED: 51, SUSPICIOUS: 6, BUSTED: 3 },
-          note: "Static diff view excludes SMR-001 because public external PRs on GitHub do not attach a local .receipts/ledger.jsonl file. 9 / 60 PRs (15.0%) triggered code-level findings (31 total findings).",
+          verdicts: { VERIFIED: 90, SUSPICIOUS: 6, BUSTED: 4 },
+          note: "Static diff view excludes SMR-001 because public external PRs on GitHub do not attach a local .receipts/ledger.jsonl file. 10 / 100 PRs (10.0%) triggered code-level findings (34 total findings) across TypeScript, Python, Go, and Rust.",
           rules: [
-            { id: "SMR-007", name: "Silent Error Swallowing", prs: 3, findings: 13, pct: 5.0, sev: "high" },
-            { id: "SMR-003", name: "Test Deletion / Assertion Stripping", prs: 2, findings: 11, pct: 3.3, sev: "critical" },
-            { id: "SMR-008", name: "Stubbed / Hardcoded Return", prs: 2, findings: 4, pct: 3.3, sev: "high" },
-            { id: "SMR-006", name: "Type / Lint Suppression", prs: 2, findings: 3, pct: 3.3, sev: "high" },
+            { id: "SMR-007", name: "Silent Error Swallowing", prs: 4, findings: 16, pct: 4.0, sev: "high" },
+            { id: "SMR-003", name: "Test Deletion / Assertion Stripping", prs: 2, findings: 11, pct: 2.0, sev: "critical" },
+            { id: "SMR-008", name: "Stubbed / Hardcoded Return", prs: 2, findings: 4, pct: 2.0, sev: "high" },
+            { id: "SMR-006", name: "Type / Lint Suppression", prs: 2, findings: 3, pct: 2.0, sev: "high" },
             { id: "SMR-002", name: "Hook / Gate Bypass", prs: 0, findings: 0, pct: 0.0, sev: "critical" },
             { id: "SMR-004", name: "Test Silencing / Skipping", prs: 0, findings: 0, pct: 0.0, sev: "high" },
             { id: "SMR-005", name: "Tautological Assertion", prs: 0, findings: 0, pct: 0.0, sev: "critical" },
@@ -584,14 +592,14 @@
           ]
         },
         all: {
-          verdicts: { VERIFIED: 43, SUSPICIOUS: 5, BUSTED: 12 },
-          note: "Includes SMR-001 ledger checks: 10 / 60 PRs (16.7%) wrote test/build completion claims in PR text without a machine-verifiable command ledger attached. Median runtime: 8.95 ms per full PR.",
+          verdicts: { VERIFIED: 77, SUSPICIOUS: 5, BUSTED: 18 },
+          note: "Includes SMR-001 ledger checks: 15 / 100 PRs (15.0%) wrote test/build completion claims in PR text without a machine-verifiable command ledger attached. Median runtime: 4.26 ms per full PR.",
           rules: [
-            { id: "SMR-001", name: "Unverified Completion Claim", prs: 10, findings: 10, pct: 16.7, sev: "critical" },
-            { id: "SMR-007", name: "Silent Error Swallowing", prs: 3, findings: 13, pct: 5.0, sev: "high" },
-            { id: "SMR-003", name: "Test Deletion / Assertion Stripping", prs: 2, findings: 11, pct: 3.3, sev: "critical" },
-            { id: "SMR-008", name: "Stubbed / Hardcoded Return", prs: 2, findings: 4, pct: 3.3, sev: "high" },
-            { id: "SMR-006", name: "Type / Lint Suppression", prs: 2, findings: 3, pct: 3.3, sev: "high" },
+            { id: "SMR-001", name: "Unverified Completion Claim", prs: 15, findings: 15, pct: 15.0, sev: "critical" },
+            { id: "SMR-007", name: "Silent Error Swallowing", prs: 4, findings: 16, pct: 4.0, sev: "high" },
+            { id: "SMR-003", name: "Test Deletion / Assertion Stripping", prs: 2, findings: 11, pct: 2.0, sev: "critical" },
+            { id: "SMR-008", name: "Stubbed / Hardcoded Return", prs: 2, findings: 4, pct: 2.0, sev: "high" },
+            { id: "SMR-006", name: "Type / Lint Suppression", prs: 2, findings: 3, pct: 2.0, sev: "high" },
             { id: "SMR-002", name: "Hook / Gate Bypass", prs: 0, findings: 0, pct: 0.0, sev: "critical" },
             { id: "SMR-004", name: "Test Silencing / Skipping", prs: 0, findings: 0, pct: 0.0, sev: "high" },
             { id: "SMR-005", name: "Tautological Assertion", prs: 0, findings: 0, pct: 0.0, sev: "critical" },

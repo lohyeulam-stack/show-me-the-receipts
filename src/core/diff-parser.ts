@@ -61,7 +61,11 @@ export function isDocumentationFile(filePath: string): boolean {
 
 export function isNonCodeAssetFile(filePath: string): boolean {
   const p = normalizePath(filePath).toLowerCase();
-  return /\.(svg|html|htm|css|scss|less|png|jpg|jpeg|gif|webp|ico|woff2?)$/.test(p);
+  return (
+    /\.(svg|html|htm|css|scss|less|png|jpg|jpeg|gif|webp|ico|woff2?)$/.test(p) ||
+    /\.(?:min|bundle)\.(?:js|mjs|cjs|css)$/.test(p) ||
+    /(?:^|\/)(?:dist|build|out|\.next|\.nuxt)\/(?:assets|static|chunks)\/.*\.(?:js|mjs|cjs|css)$/.test(p)
+  );
 }
 
 function unquoteGitPath(raw: string): string {

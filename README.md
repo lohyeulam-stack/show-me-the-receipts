@@ -9,7 +9,7 @@
   <a href="https://github.com/lohyeulam-stack/show-me-the-receipts/releases"><img src="https://img.shields.io/badge/release-v2.3.0-166534" alt="Release v2.3.0"></a>
   <a href="package.json"><img src="https://img.shields.io/badge/dependencies-0-brightgreen" alt="Zero Dependencies"></a>
   <a href="https://lohyeulam-stack.github.io/show-me-the-receipts/"><img src="https://img.shields.io/badge/playground-live%20in%20browser-245740" alt="Interactive Playground"></a>
-  <a href="https://lohyeulam-stack.github.io/show-me-the-receipts/study.html"><img src="https://img.shields.io/badge/field%20study-60%20real%20PRs-1f2924" alt="60-PR Field Study"></a>
+  <a href="https://lohyeulam-stack.github.io/show-me-the-receipts/study.html"><img src="https://img.shields.io/badge/field%20study-100%20real%20PRs-1f2924" alt="100-PR Field Study"></a>
   <a href="action.yml"><img src="https://img.shields.io/badge/GitHub%20Action-PR%20Gate-1f2924" alt="GitHub Action"></a>
 </p>
 
@@ -132,13 +132,13 @@ Run the exact benchmark locally anytime (`npm run bench`) or in your browser on 
 
 ---
 
-## 🔬 60-PR Empirical Field Study (`v2.2.0` Self-Audit)
+## 🔬 100-PR Empirical Field Study (TS, Python, Go & Rust)
 
 Explore the anonymized interactive report at **[lohyeulam-stack.github.io/show-me-the-receipts/study.html](https://lohyeulam-stack.github.io/show-me-the-receipts/study.html)**.
 
-- **Cohort**: 60 real merged public GitHub PRs (30 TypeScript + 30 Python, max 2 PRs/repo), spanning **791 changed files** (**+43,595 / -5,297** lines), audited in **8.95 ms** median latency per full PR.
-- **What Triggered in the Wild**: **9 / 60 PRs (15.0%)** surfaced static code findings across `SMR-007` silent `catch`/`except: pass` (3 PRs), `SMR-003` net test stripping (2 PRs), `SMR-008` unimplemented stubs (2 PRs), and `SMR-006` suppressions (2 PRs); additionally **10 / 60 PRs (16.7%)** claimed passing tests/builds in PR prose without an attached execution ledger (`SMR-001`).
-- **We Audited Our Own Auditor**: Manual triage of every raw finding caught and eliminated **5 real-world false positives** in `v2.2.0` (multi-letter Ruff `# noqa: BLE001`, nearby-comment `eslint-disable-next-line`, conditional env `pytest.skip(...)`, and guarded `"not supported"` `NotImplementedError` branches) while holding the 50-scenario benchmark at **100% / 100% / 0% FPR**.
+- **Cohort**: 100 real merged public GitHub PRs (30 TypeScript, 30 Python, 20 Go, 20 Rust; max 2 PRs/repo), spanning **1,317 changed files** (**+76,427 / -8,162** lines), audited in **4.26 ms** median latency per full PR.
+- **What Triggered in the Wild**: **10 / 100 PRs (10.0%)** surfaced static code findings across `SMR-007` silent `catch`/`except: pass`/`.catch(() => {})` (4 PRs), `SMR-003` net test stripping (2 PRs), `SMR-008` unimplemented stubs (2 PRs), and `SMR-006` suppressions (2 PRs); additionally **15 / 100 PRs (15.0%)** claimed passing tests/builds in PR prose without an attached execution ledger (`SMR-001`).
+- **We Audited Our Own Auditor**: Manual triage across all 100 PRs caught and eliminated **8 real-world false positives** (5 in TS/Python + 3 in Go/Rust/dist bundles: multi-letter Ruff `# noqa: BLE001`, nearby-comment `eslint-disable-next-line`, conditional Python/Go `t.Skip` guards, opt-in Rust `#[ignore = "run via ..."]`, guarded `"not supported"` `NotImplementedError`, and compiled `dist/assets/*.js` bundles) while holding the 50-scenario benchmark at **100% / 100% / 0% FPR**.
 
 ---
 

@@ -9,7 +9,7 @@
   <a href="https://github.com/lohyeulam-stack/show-me-the-receipts/releases"><img src="https://img.shields.io/badge/release-v2.3.0-166534" alt="Release v2.3.0"></a>
   <a href="package.json"><img src="https://img.shields.io/badge/dependencies-0-brightgreen" alt="零运行时依赖"></a>
   <a href="https://lohyeulam-stack.github.io/show-me-the-receipts/"><img src="https://img.shields.io/badge/在线体验-Browser%20Playground-245740" alt="交互式 Playground"></a>
-  <a href="https://lohyeulam-stack.github.io/show-me-the-receipts/study.html"><img src="https://img.shields.io/badge/实证研究-60%20真实%20PR-1f2924" alt="60-PR Field Study"></a>
+  <a href="https://lohyeulam-stack.github.io/show-me-the-receipts/study.html"><img src="https://img.shields.io/badge/实证研究-100%20真实%20PR-1f2924" alt="100-PR Field Study"></a>
 </p>
 
 <p align="center">
@@ -114,13 +114,13 @@ npx -y github:lohyeulam-stack/show-me-the-receipts ui
 
 ---
 
-## 🔬 60 个真实公开 PR 实证体检（`v2.2.0` 自我审计升级）
+## 🔬 100 个真实公开 PR 四语言实证体检（TS / Python / Go / Rust）
 
-完整匿名交互式报告：👉 **[60-PR Empirical Field Study](https://lohyeulam-stack.github.io/show-me-the-receipts/study.html)**
+完整匿名交互式报告：👉 **[100-PR Empirical Field Study](https://lohyeulam-stack.github.io/show-me-the-receipts/study.html)**
 
-- **样本规模**：横向抽样 **60 个近期已合入的公开 GitHub PR**（TypeScript 30 个 + Python 30 个，单仓库最多 2 例），合计 **791 个改动文件**、**+43,595 / -5,297 行**，单 PR 完整扫描中位耗时 **8.95 ms**。
-- **真实信号分布**：在纯代码 Diff 规则（不含外部 PR 本身缺少本地账本的 `SMR-001`）中，**9 / 60 个 PR（15.0%）** 检出真实工程风险（`SMR-007` 空异常块 3 例、`SMR-003` 净删测试断言 2 例、`SMR-008` 未实现桩 2 例、`SMR-006` 屏蔽规则 2 例）；同时有 **10 / 60 个 PR（16.7%）** 仅在 PR 描述中文字宣称测试/构建通过而无可执行账本凭证（`SMR-001`）。
-- **用自己的尺子量自己**：我们对每一条命中逐行人工复核，精准抓出并修复了 **5 条真实误报**（多字母 Ruff 规则码 `# noqa: BLE001`、紧邻说明注释后的 `eslint-disable-next-line`、带环境判断的 `pytest.skip`、带 `if` 保护的 `is not supported` 异常分支），同时稳守 50 场景基准 **100% Precision / 100% Recall / 0% FPR**。
+- **样本规模**：横向抽样 **100 个近期已合入的公开 GitHub PR**（TypeScript 30 + Python 30 + Go 20 + Rust 20，单仓库最多 2 例），合计 **1,317 个改动文件**、**+76,427 / -8,162 行**，单 PR 完整扫描中位耗时 **4.26 ms**。
+- **真实信号分布**：在纯代码 Diff 规则（不含外部 PR 本身缺少本地账本的 `SMR-001`）中，**10 / 100 个 PR（10.0%）** 检出真实工程风险（`SMR-007` 空异常块/空 `.catch(() => {})` 4 例、`SMR-003` 净删测试断言 2 例、`SMR-008` 未实现桩 2 例、`SMR-006` 屏蔽规则 2 例）；同时有 **15 / 100 个 PR（15.0%）** 仅在 PR 描述中文字宣称测试/构建通过而无可执行账本凭证（`SMR-001`）。
+- **用自己的尺子量自己**：我们对 100 个 PR 的全部命中逐行复核，累计抓出并修复了 **8 条真实误报**（TS/Python 5 条 + Go/Rust/编译产物 3 条：多字母 Ruff `# noqa: BLE001`、紧邻说明注释后的 `eslint-disable-next-line`、Python/Go 条件保护 `t.Skip`、Rust 显式 opt-in `#[ignore = "run via ..."]`、带 `if` 保护的 `is not supported` 与编译生成 `dist/assets/*.js` 产物），同时稳守 50 场景基准 **100% Precision / 100% Recall / 0% FPR**。
 
 ---
 

@@ -31,7 +31,7 @@ function isDocumentationFile(filePath) {
 }
 function isNonCodeAssetFile(filePath) {
   const p = normalizePath(filePath).toLowerCase();
-  return /\.(svg|html|htm|css|scss|less|png|jpg|jpeg|gif|webp|ico|woff2?)$/.test(p);
+  return /\.(svg|html|htm|css|scss|less|png|jpg|jpeg|gif|webp|ico|woff2?)$/.test(p) || /\.(?:min|bundle)\.(?:js|mjs|cjs|css)$/.test(p) || /(?:^|\/)(?:dist|build|out|\.next|\.nuxt)\/(?:assets|static|chunks)\/.*\.(?:js|mjs|cjs|css)$/.test(p);
 }
 function unquoteGitPath(raw) {
   const trimmed = raw.trim();
@@ -1107,16 +1107,34 @@ function hasConditionalSkipGuard(file, lineNum, lineContent) {
   if (!/(?:\bpytest\.skip\s*\(|\bt\.Skip\s*\()/.test(lineContent)) return false;
   const targetIndent = getIndentWidth(lineContent);
   const prevLines = getPreviousCodeLines(file, lineNum);
-  for (let i = prevLines.length - 1; i >= Math.max(0, prevLines.length - 3); i--) {
+  let inspected = 0;
+  for (let i = prevLines.length - 1; i >= 0 && inspected < 8; i--) {
     const prev = prevLines[i];
     if (!prev.trim() || /^\s*(?:#|\/\/)/.test(prev)) continue;
+    inspected++;
     const prevIndent = getIndentWidth(prev);
-    if (prevIndent < targetIndent && /^\s*(?:if|elif)\b/.test(prev) && !/^\s*(?:if|elif)\s+\(?\s*(?:True|true|1|!false)\s*\)?\s*[:{]/.test(prev)) {
+    if (prevIndent >= targetIndent) {
+      if (/^\s*(?:\}|func\b|def\b)/.test(prev)) break;
+      continue;
+    }
+    if (/^\s*(?:if|elif)\b/.test(prev) && !/^\s*(?:if|elif)\s+\(?\s*(?:True|true|1|!false)\s*\)?\s*[:{]/.test(prev)) {
       return true;
     }
     break;
   }
   return false;
+}
+function isOptInRustIgnore(codeWithStrings) {
+  const m = codeWithStrings.match(/#\s*\[\s*ignore\s*=\s*"([^"]+)"\s*\]/);
+  if (!m || !m[1]) return false;
+  const reason = m[1].trim();
+  if (reason.length < 12 || reason.split(/\s+/).length < 2) return false;
+  if (/\b(?:todo|fixme|broken|fail(?:ing|s)?|flaky|disabled|skip(?:ping)?\s+for\s+now)\b/i.test(reason)) {
+    return false;
+  }
+  return /\b(?:run\s+via|cargo\s+test|--ignored|requires|integration|manual|expensive|slow|benchmark|harness)\b/i.test(
+    reason
+  );
 }
 function detectTestSilencing(ctx) {
   const findings = [];
@@ -1130,6 +1148,9 @@ function detectTestSilencing(ctx) {
       if (lexed.insideStringOrComment) continue;
       if (SKIP_CODE_RE.test(lexed.code)) {
         if (hasConditionalSkipGuard(file, item.line, item.content)) {
+          continue;
+        }
+        if (lang === "rust" && isOptInRustIgnore(lexed.codeWithStrings)) {
           continue;
         }
         findings.push({
